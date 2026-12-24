@@ -1,0 +1,1384 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Isystock — simulador de treino estilo MSF</title>
+<style>
+:root{
+  --bg:#d8dee3; --win:#eef1f3; --surface:#ffffff; --surface2:#f2f5f7; --head:#dbe4ea;
+  --ink:#16222c; --muted:#556672; --line:#b9c6cf; --line2:#d3dde3;
+  --navy:#173a56; --navy2:#0f2a40; --accent:#0f5e8c; --red:#b30d28; --red-bg:#fbe9ec;
+  --amber:#8a5a00; --amber-bg:#fdf0d2; --green:#14663e; --green-bg:#e0f0e6;
+  --blue-bg:#e1edf6; --sel:#cfe2f0;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b1218;--win:#121e28;--surface:#182633;--surface2:#1d2f3f;--head:#22384c;
+  --ink:#e6eef4;--muted:#9db0bf;--line:#33495c;--line2:#2a3e4f;--navy:#1d4768;--navy2:#122f47;
+  --accent:#6db9e8;--red:#ff7189;--red-bg:#3a1620;--amber:#f0c35c;--amber-bg:#38300f;
+  --green:#63d69c;--green-bg:#123324;--blue-bg:#14324a;--sel:#1e425f}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:Tahoma,"Segoe UI",Verdana,system-ui,sans-serif;font-size:14px;line-height:1.42;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.mono{font-family:Consolas,"Lucida Console",ui-monospace,monospace}
+.wrap{max-width:1280px;margin:0 auto;padding:10px 10px 40px}
+.window{background:var(--win);border:1px solid var(--line);box-shadow:0 10px 34px rgba(10,25,40,.28)}
+
+/* title + menu bars, like field desktop software */
+.titlebar{background:linear-gradient(180deg,var(--navy),var(--navy2));color:#fff;
+  padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.titlebar .app{font-weight:700;font-size:1.05rem;letter-spacing:.02em}
+.titlebar .app small{display:block;font-weight:400;font-size:.78rem;color:#bcd4e6}
+.titlebar .tag{background:var(--red);color:#fff;font-weight:700;font-size:.72rem;
+  padding:3px 9px;border-radius:2px;text-transform:uppercase;letter-spacing:.05em}
+.contextbar{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;
+  background:var(--head);border-bottom:1px solid var(--line);padding:7px 14px;font-size:.85rem}
+.contextbar b{white-space:nowrap}
+.contextbar .spacer{flex:1}
+.contextbar select{border:1px solid var(--line);background:var(--surface);padding:4px 6px;min-height:32px}
+.menubar{display:flex;flex-wrap:wrap;background:var(--surface2);border-bottom:2px solid var(--navy);padding:0 6px}
+.menubar button{border:0;background:transparent;padding:10px 13px;font-weight:700;font-size:.88rem;
+  color:var(--muted);border-bottom:3px solid transparent;min-height:44px}
+.menubar button small{display:block;font-weight:400;font-size:.72rem}
+.menubar button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--red);background:var(--surface)}
+.panel{display:none;padding:14px}
+.panel.active{display:block}
+.statusbar{display:flex;flex-wrap:wrap;gap:4px 22px;background:var(--head);border-top:1px solid var(--line);
+  padding:6px 14px;font-size:.8rem;color:var(--muted)}
+.statusbar b{color:var(--ink)}
+
+/* alerts strip */
+.alerts{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);
+  border-bottom:1px solid var(--line)}
+.alert{background:var(--surface);padding:9px 12px}
+.alert .n{font-family:Consolas,monospace;font-size:1.35rem;font-weight:700;line-height:1.1}
+.alert .l{font-size:.74rem;color:var(--muted)}
+.alert.crit .n{color:var(--red)} .alert.warn .n{color:var(--amber)}
+
+/* generic */
+h2{font-size:1.02rem;margin:0 0 3px}
+.sub{color:var(--muted);margin:0 0 12px;font-size:.88rem;max-width:900px}
+.card{background:var(--surface);border:1px solid var(--line);padding:14px;margin-bottom:12px}
+.hint{color:var(--muted);font-size:.84rem}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.toolbar input[type="search"]{flex:1 1 230px;border:1px solid var(--line);background:var(--surface);
+  padding:8px 10px;min-height:40px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--surface);padding:7px 11px;
+  font-weight:700;font-size:.82rem;color:var(--muted);min-height:38px}
+.chips button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.badge{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 7px;border:1px solid;white-space:nowrap}
+.b-red{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.b-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber)}
+.b-green{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.b-blue{background:var(--blue-bg);color:var(--accent);border-color:var(--accent)}
+.b-grey{background:var(--surface2);color:var(--muted);border-color:var(--line)}
+.btn{border:1px solid var(--navy2);background:var(--navy);color:#fff;padding:10px 18px;
+  font-weight:700;min-height:44px}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn.secondary{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:12px}
+.empty{color:var(--muted);text-align:center;padding:24px 10px;border:1px dashed var(--line)}
+.toast{position:fixed;left:50%;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,80px);background:var(--navy2);color:#fff;padding:12px 18px;font-weight:700;
+  z-index:60;transition:transform .25s ease;max-width:min(92vw,520px);text-align:center;
+  box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.toast.show{transform:translate(-50%,0)}
+footer{color:var(--muted);font-size:.82rem;margin-top:16px;padding:0 4px}
+footer a{color:var(--accent)}
+
+/* dense tables */
+.table-wrap{border:1px solid var(--line);background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);
+  background:var(--head);padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line2);vertical-align:middle}
+td.num,th.num{text-align:right;font-family:Consolas,monospace;white-space:nowrap}
+td .small{display:block;color:var(--muted);font-size:.76rem;font-family:Tahoma,sans-serif}
+tr.classrow td{background:var(--navy);color:#fff;font-weight:700;font-size:.8rem;
+  text-transform:uppercase;letter-spacing:.05em;padding:6px 8px}
+tr.classrow td .small{color:#bcd4e6;display:inline;text-transform:none;letter-spacing:0}
+tbody tr.itemrow{cursor:pointer}
+tbody tr.itemrow:hover{background:var(--surface2)}
+tbody tr.itemrow.open{background:var(--sel)}
+tr.detail td{background:var(--surface2);padding:12px}
+.mosbar{height:7px;background:var(--surface2);border:1px solid var(--line);min-width:74px}
+.mosbar i{display:block;height:100%}
+input.cell{width:92px;border:1px solid var(--line);background:var(--surface2);padding:6px 7px;
+  text-align:right;font-family:Consolas,monospace;min-height:36px}
+input.cell:disabled{opacity:.55}
+.dev-pos{color:var(--amber);font-weight:700}.dev-neg{color:var(--red);font-weight:700}
+
+/* stock card */
+.stockcard{background:var(--surface);border:1px solid var(--line);padding:12px}
+.stockcard h3{margin:0 0 2px;font-size:.95rem}
+.stockcard .meta{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--muted);font-size:.82rem;margin-bottom:10px}
+.batchline{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:6px 8px;
+  border:1px solid var(--line2);background:var(--surface2);margin-bottom:5px;font-size:.85rem}
+.batchline.expired{background:var(--red-bg);border-color:var(--red)}
+.batchline .qty{margin-left:auto;font-family:Consolas,monospace;font-weight:700}
+.fefo{font-size:.68rem;font-weight:700;color:var(--accent);text-transform:uppercase}
+
+/* forms */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-weight:700;font-size:.86rem}
+.field label .pt{color:var(--muted);font-weight:400}
+.field input,.field select,.field textarea{border:1px solid var(--line);background:var(--surface2);
+  padding:9px 10px;width:100%;min-height:42px}
+.preview{background:var(--blue-bg);border:1px solid var(--accent);padding:12px 14px;margin:14px 0;font-size:.9rem}
+.preview.err{background:var(--red-bg);border-color:var(--red)}
+.preview ul{margin:7px 0 0;padding-left:19px}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid var(--line2);font-size:.9rem}
+.log li:last-child{border-bottom:0}
+.log .dir{flex:0 0 32px;height:32px;display:grid;place-items:center;font-weight:700;border:1px solid}
+.dir.in{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.dir.out{background:var(--blue-bg);color:var(--accent);border-color:var(--accent)}
+.dir.loss{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.log .when{color:var(--muted);font-size:.79rem}
+
+/* params + steps */
+.params{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.param{background:var(--surface2);border:1px solid var(--line);padding:12px}
+.param label{font-weight:700;font-size:.88rem;display:block}
+.param label .pt{color:var(--muted);font-weight:400}
+.param .row{display:flex;align-items:center;gap:11px;margin-top:9px}
+.param output{font-family:Consolas,monospace;font-weight:700;font-size:1.08rem;min-width:76px}
+.param input[type="range"]{flex:1;accent-color:var(--red);min-height:34px}
+.formula{background:var(--navy2);color:#d7e7f2;padding:12px 14px;font-family:Consolas,monospace;
+  font-size:.85rem;margin:12px 0;overflow-x:auto;white-space:nowrap}
+.formula b{color:#fff}
+.steps{display:flex;flex-wrap:wrap;gap:0;margin:12px 0;border:1px solid var(--line)}
+.steps div{flex:1 1 150px;padding:9px 12px;background:var(--surface2);font-size:.84rem;
+  border-right:1px solid var(--line)}
+.steps div:last-child{border-right:0}
+.steps b{display:block}
+.steps .done{background:var(--green-bg)}
+.checklist{list-style:none;margin:0;padding:0}
+.checklist li{padding:8px 0;border-bottom:1px solid var(--line2);display:flex;gap:10px;align-items:flex-start}
+.checklist li:last-child{border-bottom:0}
+.checklist .box{flex:0 0 20px;height:20px;border:2px solid var(--muted);display:grid;place-items:center;
+  font-weight:700;font-size:.8rem;margin-top:1px}
+.checklist li.done .box{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+
+/* quiz / glossary */
+.quiz-q{border:1px solid var(--line);padding:14px;margin-bottom:11px;background:var(--surface2)}
+.quiz-q h3{margin:0 0 4px;font-size:.96rem}
+.quiz-q .ctx{color:var(--muted);margin:0 0 11px;font-size:.89rem}
+.opts{display:grid;gap:7px}
+.opts button{text-align:left;border:1px solid var(--line);background:var(--surface);padding:10px 13px;
+  font-weight:700;min-height:44px}
+.opts button.right{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.opts button.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.feedback{margin-top:11px;font-size:.9rem;display:none}
+.feedback.show{display:block}
+.scorebar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.scorebar .big{font-family:Consolas,monospace;font-size:1.5rem;font-weight:700}
+.glossary{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.glossary div{background:var(--surface2);border:1px solid var(--line2);padding:11px 13px}
+.glossary b{display:block}
+.glossary span{color:var(--muted);font-size:.88rem}
+.phrase{background:var(--surface2);border:1px solid var(--line2);padding:12px 14px;margin-top:9px}
+.phrase .en-t{font-weight:700}
+.phrase .pt-t{color:var(--muted);font-size:.88rem}
+.legend{font-size:.8rem;color:var(--muted);margin-top:9px;line-height:1.7}
+.legend b{color:var(--ink)}
+
+@media (max-width:860px){
+  .alerts{grid-template-columns:repeat(3,1fr)}
+  .alert:nth-child(5){grid-column:span 2}
+  .form-grid,.params,.glossary{grid-template-columns:1fr}
+  .panel{padding:11px}
+  .menubar button{flex:1 1 30%;padding:9px 6px;font-size:.83rem}
+  .formula{white-space:normal}
+  table.responsive{min-width:0}
+  table.responsive thead{display:none}
+  table.responsive tbody tr{display:block;border-bottom:2px solid var(--line);padding:6px 10px;background:var(--surface)}
+  table.responsive tbody tr.classrow{background:var(--navy);padding:6px 10px}
+  table.responsive tbody tr.classrow td{display:block;border:0;padding:2px 0}
+  table.responsive td{display:flex;justify-content:space-between;align-items:center;gap:16px;
+    text-align:right;padding:6px 0;border-bottom:1px solid var(--line2)}
+  table.responsive td::before{content:attr(data-label);font-size:.7rem;text-transform:uppercase;
+    letter-spacing:.04em;color:var(--muted);font-weight:700;text-align:left;font-family:Tahoma,sans-serif}
+  table.responsive td:first-child{display:block;text-align:left;border-bottom:1px solid var(--line)}
+  table.responsive td:first-child::before{content:none}
+  table.responsive tr.detail td{display:block;text-align:left}
+  table.responsive tr.detail td::before{content:none}
+  .table-wrap{overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.menubar,.toolbar,.btn-row,.toast,.alerts{display:none}.panel{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="window">
+
+  <header class="titlebar">
+    <div class="app">Isystock — training replica
+      <small>Medical stock management · gestão de estoque médico · réplica de treino, não é o software oficial do MSF</small>
+    </div>
+    <span class="tag">Fictitious data · dados fictícios</span>
+  </header>
+
+  <div class="contextbar">
+    <span>Project: <b>District Hospital (fictitious)</b></span>
+    <span>Stock: <b>Central Pharmacy</b></span>
+    <span>Period: <b id="ctxPeriod">January 2027 · open</b></span>
+    <span class="spacer"></span>
+    <label for="roleSelect"><b>User rights</b> <span class="hint">perfil</span></label>
+    <select id="roleSelect" aria-label="User rights / perfil de usuário">
+      <option value="2" selected>Pharmacy Supervisor</option>
+      <option value="1">Pharmacy Storekeeper</option>
+      <option value="0">Medical Coordinator (read-only)</option>
+    </select>
+  </div>
+
+  <section class="alerts" aria-label="Stock alerts">
+    <div class="alert crit"><div class="n" id="kpiCritical">–</div><div class="l">stock-out risk &lt; 1 month<br>risco de ruptura</div></div>
+    <div class="alert warn"><div class="n" id="kpiWarning">–</div><div class="l">below warning level<br>abaixo do nível de alerta</div></div>
+    <div class="alert warn"><div class="n" id="kpiPreExpiry">–</div><div class="l">pre-expiry lots ≤ 6 months<br>lotes vencendo em até 6 meses</div></div>
+    <div class="alert crit"><div class="n" id="kpiExpired">–</div><div class="l">expired in quarantine<br>vencidos em quarentena</div></div>
+    <div class="alert"><div class="n" id="kpiSleeping">–</div><div class="l">overstock / sleeping stock<br>excesso / estoque parado</div></div>
+  </section>
+
+  <nav class="menubar" role="tablist" aria-label="Isystock modules">
+    <button role="tab" aria-selected="true" data-tab="list">Standard List<small>lista padrão (MSL)</small></button>
+    <button role="tab" aria-selected="false" data-tab="movements">Movements<small>movimentos</small></button>
+    <button role="tab" aria-selected="false" data-tab="closing">Closing<small>fechamento mensal</small></button>
+    <button role="tab" aria-selected="false" data-tab="order">FMC &amp; Order Form<small>previsão e pedido</small></button>
+    <button role="tab" aria-selected="false" data-tab="reports">Reports<small>relatórios</small></button>
+    <button role="tab" aria-selected="false" data-tab="practice">Practice<small>desafios e inglês</small></button>
+  </nav>
+
+  <!-- STANDARD LIST -->
+  <section class="panel active" id="panel-list" role="tabpanel">
+    <h2>Standard list — list stock</h2>
+    <p class="sub">A lista padrão do projeto (MSL), organizada como o MSF organiza a farmácia: por via de administração e em ordem alfabética, sempre pelo nome genérico (INN). Quantidades sempre em <b>unidades</b> — comprimidos, frascos, ampolas — nunca em caixas. Clica num item para abrir o <b>stock card</b> dele: lotes, validades e o livro de movimentos linha a linha.</p>
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Search INN or code… (ex.: amoxicillin, CEFT)" aria-label="Search item">
+      <div class="chips" id="filters">
+        <button data-filter="all" aria-pressed="true">All</button>
+        <button data-filter="critical" aria-pressed="false">Stock-out risk</button>
+        <button data-filter="warning" aria-pressed="false">Below warning</button>
+        <button data-filter="preexpiry" aria-pressed="false">Pre-expiry</button>
+        <button data-filter="overstock" aria-pressed="false">Overstock / sleeping</button>
+        <button data-filter="cold" aria-pressed="false">Cold chain 2–8 °C</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="responsive" id="stockTable">
+        <thead><tr>
+          <th>Code · INN designation</th><th class="num">Stock on hand</th>
+          <th class="num">AMC</th><th class="num">FMC</th><th class="num">Months of stock</th>
+          <th>Coverage</th><th class="num">Earliest expiry</th><th>Status</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="legend"><b>AMC</b> = average monthly consumption (consumo médio mensal, últimos 3 meses fechados) ·
+      <b>FMC</b> = forecasted monthly consumption (consumo mensal previsto — o AMC ajustado pelo que vem aí: estação, surto, novo protocolo) ·
+      <b>Months of stock</b> = saldo utilizável ÷ FMC. Lotes vencidos ficam em quarentena, fora do saldo utilizável.</p>
+  </section>
+
+  <!-- MOVEMENTS -->
+  <section class="panel" id="panel-movements" role="tabpanel">
+    <div class="card">
+      <h2>Record a movement — movement associations</h2>
+      <p class="sub">Um movimento = uma linha no stock card, sempre associado a uma origem ou destino e a um documento (waybill, order/delivery form). Entrada exige lote e validade; saída para unidade consumidora (<i>end-user unit</i>) sai em <b>FEFO</b> — primeiro que vence, primeiro que sai.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="fType">Movement type <span class="pt">tipo</span></label>
+          <select id="fType">
+            <optgroup label="IN — receipts">
+              <option value="recIntl">Receipt — international order (MSF supplier)</option>
+              <option value="recLocal">Receipt — local purchase</option>
+              <option value="recOther">Receipt — donation / transfer in / return</option>
+            </optgroup>
+            <optgroup label="OUT — issues">
+              <option value="cons" selected>Issue to end-user unit (consumption)</option>
+              <option value="trans">Transfer / donation out</option>
+              <option value="loss">Expired / damaged / loss</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fItem">Item (standard list)</label>
+          <select id="fItem"></select>
+        </div>
+        <div class="field">
+          <label for="fQty">Quantity in units <span class="pt" id="fUnit"></span></label>
+          <input id="fQty" type="number" inputmode="numeric" min="1" step="1" value="500">
+        </div>
+        <div class="field">
+          <label for="fDate">Date <span class="pt">data do movimento</span></label>
+          <input id="fDate" type="date" value="2027-01-15">
+        </div>
+        <div class="field" id="wrapLotIn" hidden>
+          <label for="fLot">Batch / lot number <span class="pt">lote</span></label>
+          <input id="fLot" type="text" placeholder="Ex.: B2701" autocomplete="off">
+        </div>
+        <div class="field" id="wrapExpiry" hidden>
+          <label for="fExpiry">Expiry date <span class="pt">validade</span></label>
+          <input id="fExpiry" type="month" value="2028-06">
+        </div>
+        <div class="field" id="wrapLotLoss" hidden>
+          <label for="fLotLoss">Batch <span class="pt">lote da perda</span></label>
+          <select id="fLotLoss"></select>
+        </div>
+        <div class="field">
+          <label for="fPlace" id="fPlaceLabel">Destination <span class="pt">associação</span></label>
+          <select id="fPlace"></select>
+        </div>
+        <div class="field">
+          <label for="fDoc">Document reference <span class="pt">waybill / order-delivery form</span></label>
+          <input id="fDoc" type="text" value="ODF-2027-014" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="fNote">Remarks / signature <span class="pt">observação</span></label>
+          <input id="fNote" type="text" placeholder="Ex.: weekly replenishment" autocomplete="off">
+        </div>
+      </div>
+      <div class="preview" id="preview" aria-live="polite"></div>
+      <div class="btn-row">
+        <button class="btn red" id="btnMove" data-role-min="1">Record movement</button>
+        <button class="btn secondary" id="btnUndo" data-role-min="1" disabled>Undo last</button>
+        <button class="btn secondary" id="btnReset">Reset scenario</button>
+        <span class="hint" id="roleHintMove"></span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Session movements</h2>
+      <p class="sub">Na rotina real, os movimentos da semana são lançados no Isystock e conferidos contra os stock cards físicos — o papel continua existindo mesmo com o sistema.</p>
+      <ul class="log" id="log"></ul>
+      <div class="empty" id="logEmpty">No movement yet. First training suggestion: issue 500 amoxicillin capsules to the hospital pharmacy and check which batch FEFO picks.</div>
+    </div>
+  </section>
+
+  <!-- CLOSING -->
+  <section class="panel" id="panel-closing" role="tabpanel">
+    <div class="card">
+      <h2>Monthly closing — <span id="closingTitle">January 2027</span></h2>
+      <p class="sub">Fechar o mês é: inventário físico sem movimento durante a contagem, comparar físico × teórico, esclarecer a diferença (<i>deviation</i>), e só então fechar. Ao fechar, o consumo do mês entra no cálculo do AMC e o período seguinte abre.</p>
+      <ul class="checklist" id="closingChecklist"></ul>
+    </div>
+    <div class="card">
+      <h2>Physical inventory</h2>
+      <p class="sub">Conta a prateleira e digita o físico. Pré-preenchido com o teórico — muda algum valor para treinar uma divergência e vê o desvio aparecer.</p>
+      <div class="table-wrap">
+        <table class="responsive" id="inventoryTable">
+          <thead><tr><th>Item</th><th class="num">Theoretical stock</th>
+            <th class="num">Physical stock (count)</th><th class="num">Deviation</th><th>Reading</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="btn-row">
+        <button class="btn red" id="btnClose" data-role-min="2">Close month &amp; open next period</button>
+        <button class="btn secondary" id="btnCountOk" data-role-min="1">Count = theoretical (all)</button>
+        <span class="hint" id="closingSummary"></span>
+      </div>
+      <p class="hint" style="margin-top:10px">Diferença não é “ajuste automático” na vida real: primeiro se procura o erro de lançamento, a saída não registrada ou o lote trocado. Aqui, ao fechar, o desvio restante vira linha de inventário no stock card — como o registro que sobra depois da investigação.</p>
+    </div>
+  </section>
+
+  <!-- ORDER -->
+  <section class="panel" id="panel-order" role="tabpanel">
+    <div class="card">
+      <h2>FMC &amp; international order form</h2>
+      <p class="sub">O pedido nasce do <b>FMC</b> (consumo previsto), não só do passado. Ajusta o FMC de um item quando a realidade muda — o antimalárico subindo na estação chuvosa é o exemplo clássico — e a sugestão recalcula. Preços em euros são fictícios, só para treinar o valor do pedido.</p>
+      <div class="params">
+        <div class="param">
+          <label for="pOF">Order frequency (OF) <span class="pt">de quanto em quanto tempo pede</span></label>
+          <div class="row"><input type="range" id="pOF" min="1" max="6" step="1" value="3"><output id="oOF">3 months</output></div>
+          <span class="hint">Running stock = FMC × OF.</span>
+        </div>
+        <div class="param">
+          <label for="pLT">Lead time (LT) <span class="pt">prazo pedido → entrega</span></label>
+          <div class="row"><input type="range" id="pLT" min="1" max="6" step="0.5" value="2"><output id="oLT">2 months</output></div>
+          <span class="hint">Consumo provável durante a espera = FMC × LT.</span>
+        </div>
+        <div class="param">
+          <label for="pSS">Safety / buffer stock (SS) <span class="pt">estoque de segurança</span></label>
+          <div class="row"><input type="range" id="pSS" min="0" max="3" step="0.5" value="1"><output id="oSS">1 month</output></div>
+          <span class="hint">Colchão contra atraso, perda e aumento de consumo.</span>
+        </div>
+      </div>
+      <div class="formula" id="formula"></div>
+      <div class="steps" aria-label="Order validation flow">
+        <div class="done"><b>1 · Project</b>prepares the order form</div>
+        <div><b>2 · MedCo</b>validates consumption, stock &amp; expiry</div>
+        <div><b>3 · HQ</b>validates the medical order</div>
+        <div><b>4 · Procurement centre</b>prepares &amp; ships after green light</div>
+      </div>
+      <div class="toolbar">
+        <label class="hint" style="display:flex;gap:7px;align-items:center;min-height:38px">
+          <input type="checkbox" id="onlyOrder" style="width:19px;height:19px"> Show only items to order
+        </label>
+        <span class="hint" id="orderTotal"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="responsive" id="orderTable">
+          <thead><tr><th>Item</th><th class="num">AMC</th><th class="num">FMC</th>
+            <th class="num">Stock</th><th class="num">Months</th><th class="num">On order</th>
+            <th class="num">Suggested</th><th class="num">Qty ordered</th><th class="num">Unit €</th>
+            <th class="num">Line €</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btnCopyOrder">Copy order form (text)</button>
+        <button class="btn secondary" id="btnOrderCsv">Download order form (CSV)</button>
+        <span class="hint">Esquecer de descontar o que já está a caminho (<i>on order</i>) é o erro clássico que gera excesso — e excesso vira vencimento.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section class="panel" id="panel-reports" role="tabpanel">
+    <div class="card">
+      <h2>Monthly record of the stock pharmacy — <span id="reportTitle">January 2027</span></h2>
+      <p class="sub">O relatório mensal que sobe para a coordenação: entradas por origem, saídas por tipo, estoque teórico × físico e meses de cobertura, item a item.</p>
+      <div class="table-wrap">
+        <table class="responsive" id="monthlyTable">
+          <thead><tr>
+            <th>Designation</th><th class="num">A<br>Opening</th><th class="num">Earliest<br>expiry</th>
+            <th class="num">B<br>MSF supplier</th><th class="num">C<br>Local purch.</th><th class="num">D<br>Others</th>
+            <th class="num">E<br>Total receipt</th><th class="num">F<br>Consumption</th><th class="num">G<br>Donation / transf.</th>
+            <th class="num">H<br>Expired / damaged</th><th class="num">I<br>Total outs</th><th class="num">J<br>Theoretical</th>
+            <th class="num">K<br>Physical</th><th class="num">L<br>Deviation</th><th class="num">M<br>Months</th><th class="num">N<br>AMC</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="legend"><b>E = B + C + D</b> · <b>I = F + G + H</b> · <b>J = A + E − I</b> · <b>L = K − J</b> ·
+        M = meses de estoque (saldo utilizável ÷ FMC) · N = AMC dos últimos 3 meses fechados.</p>
+      <div class="btn-row">
+        <button class="btn" id="btnCopyEn">Copy monthly summary (English)</button>
+        <button class="btn secondary" id="btnCopyPt">Copiar resumo (português)</button>
+        <button class="btn secondary" id="btnCsv">Download monthly record (CSV)</button>
+      </div>
+      <div class="phrase" id="reportPreview"></div>
+    </div>
+    <div class="card">
+      <h2>List of medicines to expire within 6 months</h2>
+      <p class="sub">A lista de vigilância de validade, em ordem FEFO. A pergunta de cada linha: o consumo até lá dá conta, ou precisa priorizar o uso / transferir para outro projeto?</p>
+      <div id="expiryWatch"></div>
+    </div>
+    <div class="card">
+      <h2>Stock analysis</h2>
+      <p class="sub">A leitura que acompanha o relatório: ruptura, excesso, estoque parado (<i>sleeping stock</i>) e consumo fora do padrão em relação ao FMC.</p>
+      <div id="analysis"></div>
+    </div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section class="panel" id="panel-practice" role="tabpanel">
+    <div class="card">
+      <h2>Practice — situações de campo</h2>
+      <p class="sub">Seis situações que caem na rotina — e na entrevista. Responde e lê a explicação.</p>
+      <div class="scorebar">
+        <span class="big" id="score">0 / 6</span>
+        <span class="hint" id="scoreMsg">Nenhuma resposta ainda.</span>
+        <button class="btn secondary" id="btnQuizReset" style="margin-left:auto">Refazer</button>
+      </div>
+      <div id="quiz"></div>
+    </div>
+    <div class="card">
+      <h2>Vocabulary — o inglês do estoque médico</h2>
+      <p class="sub">Os termos que tu vai ler e falar toda semana numa missão.</p>
+      <div class="glossary" id="glossary"></div>
+    </div>
+    <div class="card">
+      <h2>Interview phrases</h2>
+      <p class="sub">Lê em voz alta trocando os números pelos do teu estoque atual.</p>
+      <div id="phrases"></div>
+    </div>
+  </section>
+
+  <div class="statusbar">
+    <span>Stock: <b>Central Pharmacy</b></span>
+    <span>Period: <b id="statusPeriod">January 2027 (open)</b></span>
+    <span>User: <b id="statusRole">Pharmacy Supervisor</b></span>
+    <span>Items on standard list: <b id="statusItems">–</b></span>
+    <span>Movements this period: <b id="statusMoves">0</b></span>
+  </div>
+</div>
+
+<footer>
+  Réplica de treino construída a partir de descrições públicas: os módulos espelham os objetivos do curso interno de Isystock
+  (user rights, standard list &amp; list stock, movement associations, closing, FMC, reports, order form) e as regras do
+  <a href="https://medicalguidelines.msf.org/en/viewport/EssDr/english/organization-and-management-of-a-pharmacy-16688159.html" target="_blank" rel="noopener">guia médico do MSF sobre organização e gestão da farmácia</a>
+  e da <a href="https://www.Msf.Org/pharmacist" target="_blank" rel="noopener">descrição oficial do cargo de farmacêutico</a>.
+  O Isystock real é uma ferramenta interna, sem acesso ou telas públicas — a interface aqui é uma reconstrução para estudo,
+  todos os dados são fictícios e nada aqui é afiliado ou endossado pelo MSF.
+</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= cenário fictício ================= */
+var CLASSES=[
+ ["oral","Oral drugs","medicamentos orais"],
+ ["injectable","Injectable drugs","injetáveis"],
+ ["infusion","Infusion fluids","soros / infusões"],
+ ["cold","Vaccines, immunoglobulins & cold chain","vacinas e cadeia fria 2–8 °C"],
+ ["external","External use & antiseptics","uso externo e antissépticos"],
+ ["supply","Medical supplies","materiais médicos"],
+ ["food","Therapeutic food","alimento terapêutico"]
+];
+function initialState(){
+  return {
+    period:{y:2027,m:1},
+    items:[
+      {code:"ALBE400",cls:"oral",name:"Albendazole 400 mg tablet",pt:"Albendazol 400 mg comprimido",unit:"tabs",prev:[300,280,320],fmc:300,onOrder:0,price:0.04,
+       batches:[{lot:"AB221",exp:"2027-08",qty:900},{lot:"AB310",exp:"2028-02",qty:900}]},
+      {code:"AMOX500",cls:"oral",name:"Amoxicillin 500 mg capsule",pt:"Amoxicilina 500 mg cápsula",unit:"caps",prev:[2100,2300,2500],fmc:2400,onOrder:0,price:0.03,
+       batches:[{lot:"A2409",exp:"2027-03",qty:1800},{lot:"A2412",exp:"2027-09",qty:7200}]},
+      {code:"AL2021",cls:"oral",name:"Artemether–lumefantrine 20/120 mg tablet",pt:"Artemeter–lumefantrina (antimalárico)",unit:"tabs",prev:[700,900,1100],fmc:1200,onOrder:0,price:0.09,
+       batches:[{lot:"AL77",exp:"2027-04",qty:900},{lot:"AL91",exp:"2027-10",qty:2100}]},
+      {code:"ATEN50",cls:"oral",name:"Atenolol 50 mg tablet",pt:"Atenolol 50 mg comprimido",unit:"tabs",prev:[40,30,20],fmc:25,onOrder:0,price:0.02,
+       batches:[{lot:"AT118",exp:"2027-06",qty:600}]},
+      {code:"COTR480",cls:"oral",name:"Co-trimoxazole 480 mg tablet",pt:"Sulfametoxazol–trimetoprima 480 mg",unit:"tabs",prev:[1500,1500,1500],fmc:1500,onOrder:0,price:0.02,
+       batches:[{lot:"CT540",exp:"2027-12",qty:9000}]},
+      {code:"ORS001",cls:"oral",name:"Oral rehydration salts, sachet",pt:"Sais de reidratação oral, sachê",unit:"sachets",prev:[1600,1800,1700],fmc:1800,onOrder:0,price:0.06,
+       batches:[{lot:"O552",exp:"2027-05",qty:2700},{lot:"O610",exp:"2027-12",qty:4500}]},
+      {code:"PARA500",cls:"oral",name:"Paracetamol 500 mg tablet",pt:"Paracetamol 500 mg comprimido",unit:"tabs",prev:[3800,4200,4000],fmc:4000,onOrder:2000,price:0.01,
+       batches:[{lot:"P118",exp:"2027-02",qty:3000},{lot:"P204",exp:"2027-11",qty:13000}]},
+      {code:"ARTS60",cls:"injectable",name:"Artesunate 60 mg vial for injection",pt:"Artesunato 60 mg frasco-ampola (malária grave)",unit:"vials",prev:[70,85,85],fmc:90,onOrder:100,price:2.10,
+       batches:[{lot:"AS12",exp:"2027-07",qty:45}]},
+      {code:"CEFT1G",cls:"injectable",name:"Ceftriaxone 1 g vial for injection",pt:"Ceftriaxona 1 g frasco-ampola",unit:"vials",prev:[280,320,300],fmc:300,onOrder:0,price:0.55,
+       batches:[{lot:"C309",exp:"2026-12",qty:40},{lot:"C412",exp:"2027-06",qty:360},{lot:"C518",exp:"2028-01",qty:900}]},
+      {code:"DIAZ10",cls:"injectable",name:"Diazepam 10 mg/2 ml ampoule",pt:"Diazepam 10 mg/2 ml ampola · controlado",unit:"amps",prev:[25,30,35],fmc:30,onOrder:0,price:0.12,controlled:true,
+       batches:[{lot:"DZ07",exp:"2027-09",qty:120}]},
+      {code:"MGSO410",cls:"injectable",name:"Magnesium sulfate 50%, 10 ml ampoule",pt:"Sulfato de magnésio 50% 10 ml ampola",unit:"amps",prev:[60,70,80],fmc:80,onOrder:0,price:0.35,
+       batches:[{lot:"MG31",exp:"2027-05",qty:160},{lot:"MG44",exp:"2027-12",qty:240}]},
+      {code:"RL500",cls:"infusion",name:"Ringer lactate, 500 ml infusion bag",pt:"Ringer lactato 500 ml bolsa",unit:"bags",prev:[400,450,500],fmc:500,onOrder:0,price:0.65,
+       batches:[{lot:"RL88",exp:"2027-04",qty:600},{lot:"RL102",exp:"2027-10",qty:1400}]},
+      {code:"NACL500",cls:"infusion",name:"Sodium chloride 0.9%, 500 ml infusion bag",pt:"Cloreto de sódio 0,9% 500 ml bolsa",unit:"bags",prev:[300,320,340],fmc:340,onOrder:0,price:0.55,
+       batches:[{lot:"NC61",exp:"2027-08",qty:1700}]},
+      {code:"HEPB10",cls:"cold",name:"Hepatitis B vaccine, vial",pt:"Vacina hepatite B frasco · 2–8 °C",unit:"vials",prev:[200,220,240],fmc:240,onOrder:0,price:0.45,cold:true,
+       batches:[{lot:"HB19",exp:"2027-02",qty:240},{lot:"HB26",exp:"2027-09",qty:720}]},
+      {code:"OXYT10",cls:"cold",name:"Oxytocin 10 IU/ml ampoule",pt:"Ocitocina 10 UI/ml ampola · 2–8 °C",unit:"amps",prev:[90,110,100],fmc:110,onOrder:0,price:0.18,cold:true,
+       batches:[{lot:"X031",exp:"2027-03",qty:120},{lot:"X045",exp:"2027-08",qty:330}]},
+      {code:"CHLO500",cls:"external",name:"Chlorhexidine 4%, 500 ml bottle",pt:"Clorexidina 4% 500 ml frasco",unit:"bottles",prev:[50,50,50],fmc:50,onOrder:0,price:1.20,
+       batches:[{lot:"CH77",exp:"2028-03",qty:400}]},
+      {code:"POVI200",cls:"external",name:"Povidone iodine 10%, 200 ml bottle",pt:"PVPI 10% 200 ml frasco",unit:"bottles",prev:[80,90,100],fmc:100,onOrder:0,price:0.90,
+       batches:[{lot:"PV52",exp:"2027-07",qty:300}]},
+      {code:"GLOVM",cls:"supply",name:"Examination gloves, medium",pt:"Luvas de procedimento tamanho M",unit:"pcs",prev:[8000,8500,9000],fmc:9000,onOrder:0,price:0.03,
+       batches:[{lot:"GL900",exp:"2027-11",qty:27000}]},
+      {code:"IVC18G",cls:"supply",name:"IV cannula 18 G",pt:"Cateter intravenoso 18 G",unit:"pcs",prev:[500,550,600],fmc:600,onOrder:0,price:0.15,
+       batches:[{lot:"IV18A",exp:"2027-03",qty:300},{lot:"IV18B",exp:"2027-12",qty:900}]},
+      {code:"SYR5ML",cls:"supply",name:"Syringe 5 ml with needle",pt:"Seringa 5 ml com agulha",unit:"pcs",prev:[3000,3200,3400],fmc:3400,onOrder:0,price:0.04,
+       batches:[{lot:"SY55",exp:"2027-06",qty:6800},{lot:"SY71",exp:"2028-01",qty:6800}]},
+      {code:"RUTF01",cls:"food",name:"Ready-to-use therapeutic food, sachet",pt:"Alimento terapêutico pronto para uso (desnutrição)",unit:"sachets",prev:[900,1000,950],fmc:1000,onOrder:0,price:0.35,
+       batches:[{lot:"R880",exp:"2027-02",qty:800},{lot:"R915",exp:"2027-07",qty:4200}]}
+    ],
+    session:{},   /* code -> {rIntl,rLocal,rOther,cons,trans,loss} */
+    physical:{},  /* code -> counted qty (closing) */
+    ordered:{},   /* code -> qty ordered override */
+    ledger:{},    /* code -> stock card lines */
+    log:[],
+    closedCount:0
+  };
+}
+var state=initialState();
+var undoStack=[];
+var filter="all";
+var openItem=null;
+var role=2;
+var params={of:3,lt:2,ss:1};
+var MONTHS_EN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var MONTHS_PT=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+
+/* ================= helpers ================= */
+function $(id){return document.getElementById(id)}
+function fmt(n){return Math.round(n).toLocaleString("pt-BR")}
+function fmt1(n){return n.toFixed(1).replace(".",",")}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+function itemByCode(c){return state.items.filter(function(i){return i.code===c})[0]}
+function periodLabel(){return MONTHS_EN[state.period.m-1]+" "+state.period.y}
+function periodLabelPt(){return MONTHS_PT[state.period.m-1]+"/"+state.period.y}
+function isExpired(b){var p=b.exp.split("-");return (+p[0]<state.period.y)||(+p[0]===state.period.y&&+p[1]<state.period.m)}
+function monthsToExpiry(b){var p=b.exp.split("-");return (+p[0]-state.period.y)*12+(+p[1]-state.period.m)+0.5}
+function expLabel(exp){var m=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+  var p=exp.split("-");return m[+p[1]-1]+"-"+p[0]}
+function sortedBatches(it){return it.batches.slice().sort(function(a,b){return a.exp<b.exp?-1:a.exp>b.exp?1:0})}
+function totalStock(it){return it.batches.reduce(function(s,b){return s+b.qty},0)}
+function usable(it){return it.batches.reduce(function(s,b){return s+(isExpired(b)?0:b.qty)},0)}
+function expiredQty(it){return it.batches.reduce(function(s,b){return s+(isExpired(b)?b.qty:0)},0)}
+function amc(it){return it.prev.reduce(function(a,b){return a+b},0)/it.prev.length}
+function mos(it){return it.fmc>0?usable(it)/it.fmc:0}
+function warningMonths(){return params.lt+params.ss}
+function targetMonths(){return params.of+params.lt+params.ss}
+function sess(code){if(!state.session[code])state.session[code]={rIntl:0,rLocal:0,rOther:0,cons:0,trans:0,loss:0};
+  return state.session[code]}
+function receipts(s){return s.rIntl+s.rLocal+s.rOther}
+function outs(s){return s.cons+s.trans+s.loss}
+function opening(it){var s=sess(it.code);return totalStock(it)-receipts(s)+outs(s)}
+function theoretical(it){return totalStock(it)}
+function physicalOf(it){var v=state.physical[it.code];return (v===undefined||v===null||v==="")?theoretical(it):+v}
+function deviation(it){return physicalOf(it)-theoretical(it)}
+function earliestExpiry(it){var b=sortedBatches(it).filter(function(x){return x.qty>0&&!isExpired(x)})[0];
+  return b?b.exp:null}
+function status(it){
+  var m=mos(it);
+  if(m<1)return{key:"critical",label:"STOCK-OUT RISK",cls:"b-red",color:"var(--red)"};
+  if(m<warningMonths())return{key:"warning",label:"BELOW WARNING",cls:"b-amber",color:"var(--amber)"};
+  if(m>12)return{key:"sleeping",label:"SLEEPING STOCK",cls:"b-grey",color:"var(--muted)"};
+  if(m>targetMonths())return{key:"overstock",label:"OVERSTOCK",cls:"b-blue",color:"var(--accent)"};
+  return{key:"ok",label:"OK",cls:"b-green",color:"var(--green)"};
+}
+function hasPreExpiry(it){return it.batches.some(function(b){return b.qty>0&&!isExpired(b)&&monthsToExpiry(b)<=6})}
+function suggested(it){
+  return Math.max(0,Math.ceil(it.fmc*targetMonths()-usable(it)-it.onOrder));
+}
+function qtyOrdered(it){
+  var v=state.ordered[it.code];
+  return (v===undefined||v===null||v==="")?suggested(it):Math.max(0,+v||0);
+}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3600)}
+function seedLedger(){
+  state.items.forEach(function(it){
+    if(!state.ledger[it.code]){
+      state.ledger[it.code]=[{date:"01/"+pad(state.period.m)+"/"+state.period.y,
+        what:"REPORT — opening balance",assoc:"Central Pharmacy",doc:"—",
+        inQty:0,outQty:0,balance:totalStock(it),remark:"stock card opened for "+periodLabel()}];
+    }
+  });
+}
+function pad(n){return (n<10?"0":"")+n}
+function ledgerLine(it,line){if(!state.ledger[it.code])state.ledger[it.code]=[];state.ledger[it.code].push(line)}
+
+/* ================= alerts + chrome ================= */
+function renderChrome(){
+  var crit=0,warn=0,pre=0,exp=0,sleep=0;
+  state.items.forEach(function(it){
+    var st=status(it);
+    if(st.key==="critical")crit++;
+    if(st.key==="warning")warn++;
+    if(st.key==="overstock"||st.key==="sleeping")sleep++;
+    it.batches.forEach(function(b){if(b.qty<=0)return;
+      if(isExpired(b))exp++;else if(monthsToExpiry(b)<=6)pre++;});
+  });
+  $("kpiCritical").textContent=crit;$("kpiWarning").textContent=warn;
+  $("kpiPreExpiry").textContent=pre;$("kpiExpired").textContent=exp;
+  $("kpiSleeping").textContent=sleep;
+  $("ctxPeriod").textContent=periodLabel()+" · open";
+  $("statusPeriod").textContent=periodLabel()+" (open)";
+  $("closingTitle").textContent=periodLabel();
+  $("reportTitle").textContent=periodLabel();
+  $("statusItems").textContent=state.items.length;
+  $("statusMoves").textContent=state.log.length;
+  var roleName=$("roleSelect").options[$("roleSelect").selectedIndex].text;
+  $("statusRole").textContent=roleName;
+  $("roleHintMove").textContent=role===0?"Read-only profile: movements are disabled. Troca o perfil para lançar."
+    :role===1?"Storekeeper: lança movimentos e conta o inventário; fechamento e pedido são do supervisor.":"";
+}
+function applyRole(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-role-min]"),function(el){
+    el.disabled=role<+el.getAttribute("data-role-min");
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-supervisor]"),function(el){
+    el.disabled=role<2;
+  });
+}
+
+/* ================= standard list + stock card ================= */
+function batchLine(it,b,isFirst){
+  var exp=isExpired(b),m=monthsToExpiry(b);
+  var badge=exp?'<span class="badge b-red">EXPIRED · QUARANTINE</span>'
+    :m<=3?'<span class="badge b-amber">expires in ~'+fmt1(m)+' months</span>'
+    :m<=6?'<span class="badge b-blue">pre-expiry ≤ 6 months</span>'
+    :'<span class="badge b-green">expiry OK</span>';
+  return '<div class="batchline'+(exp?" expired":"")+'"><span class="mono"><b>'+esc(b.lot)+'</b></span>'+
+    '<span>exp. '+expLabel(b.exp)+'</span>'+badge+
+    (isFirst?'<span class="fefo">← issued first (FEFO)</span>':"")+
+    '<span class="qty">'+fmt(b.qty)+" "+it.unit+"</span></div>";
+}
+function stockCardHtml(it){
+  var batches=sortedBatches(it).filter(function(b){return b.qty>0});
+  var first=null;batches.forEach(function(b){if(!first&&!isExpired(b))first=b});
+  var lines=(state.ledger[it.code]||[]).map(function(l){
+    return "<tr><td data-label='Date'>"+esc(l.date)+"</td><td data-label='Movement'><b>"+esc(l.what)+"</b>"+
+      '<span class="small">'+esc(l.assoc)+" · doc. "+esc(l.doc)+"</span></td>"+
+      '<td class="num" data-label="IN">'+(l.inQty?fmt(l.inQty):"")+'</td>'+
+      '<td class="num" data-label="OUT">'+(l.outQty?fmt(l.outQty):"")+'</td>'+
+      '<td class="num" data-label="STOCK"><b>'+fmt(l.balance)+"</b></td>"+
+      '<td data-label="Remarks">'+esc(l.remark||"")+"</td></tr>";
+  }).join("");
+  return '<div class="stockcard"><h3>Stock card — '+esc(it.name)+'</h3>'+
+    '<div class="meta"><span>Code: <b class="mono">'+it.code+'</b></span>'+
+    '<span>Unit of distribution: <b>'+it.unit+'</b></span>'+
+    '<span>AMC: <b>'+fmt(amc(it))+'</b> ('+it.prev.map(fmt).join(" · ")+')</span>'+
+    '<span>FMC: <b>'+fmt(it.fmc)+'</b></span>'+
+    '<span>Warning level: <b>'+fmt(it.fmc*warningMonths())+" "+it.unit+'</b></span>'+
+    '<span>On order: <b>'+fmt(it.onOrder)+'</b></span>'+
+    (it.cold?'<span><b>Cold chain 2–8 °C</b></span>':"")+
+    (it.controlled?'<span><b>Controlled — locked cupboard + register</b></span>':"")+"</div>"+
+    batches.map(function(b){return batchLine(it,b,b===first)}).join("")+
+    '<div class="table-wrap" style="margin-top:10px"><table class="responsive"><thead><tr>'+
+    "<th>Date</th><th>Movement · origin/destination · document</th><th class='num'>IN</th>"+
+    "<th class='num'>OUT</th><th class='num'>STOCK</th><th>Remarks / signature</th></tr></thead>"+
+    "<tbody>"+lines+"</tbody></table></div>"+
+    '<p class="hint" style="margin:9px 0 0">Um movimento = uma linha. O stock card físico continua obrigatório mesmo com o sistema — é ele que confere a prateleira quando falta energia ou rede.</p></div>';
+}
+function renderList(){
+  var q=($("search").value||"").toLowerCase();
+  var html="",shown=0;
+  CLASSES.forEach(function(cls){
+    var rows="";
+    state.items.filter(function(it){return it.cls===cls[0]}).forEach(function(it){
+      var st=status(it);
+      if(filter==="critical"&&st.key!=="critical")return;
+      if(filter==="warning"&&st.key!=="warning"&&st.key!=="critical")return;
+      if(filter==="preexpiry"&&!hasPreExpiry(it))return;
+      if(filter==="overstock"&&st.key!=="overstock"&&st.key!=="sleeping")return;
+      if(filter==="cold"&&!it.cold)return;
+      if(q&&(it.name+" "+it.pt+" "+it.code).toLowerCase().indexOf(q)<0)return;
+      shown++;
+      var m=mos(it),pct=Math.min(100,m/targetMonths()*100);
+      var ee=earliestExpiry(it);
+      rows+='<tr class="itemrow'+(openItem===it.code?" open":"")+'" data-item="'+it.code+'" tabindex="0" '+
+        'aria-expanded="'+(openItem===it.code)+'"><td><span class="mono" style="color:var(--muted)">'+it.code+"</span> <b>"+
+        esc(it.name)+"</b>"+(it.cold?' <span class="badge b-blue">2–8 °C</span>':"")+
+        (it.controlled?' <span class="badge b-grey">CONTROLLED</span>':"")+
+        '<span class="small">'+esc(it.pt)+"</span></td>"+
+        '<td class="num" data-label="Stock on hand"><b>'+fmt(usable(it))+"</b> "+it.unit+
+        (expiredQty(it)>0?'<span class="small" style="color:var(--red)">+'+fmt(expiredQty(it))+" expired</span>":"")+"</td>"+
+        '<td class="num" data-label="AMC">'+fmt(amc(it))+"</td>"+
+        '<td class="num" data-label="FMC"><b>'+fmt(it.fmc)+"</b></td>"+
+        '<td class="num" data-label="Months of stock">'+fmt1(m)+"</td>"+
+        '<td data-label="Coverage"><div class="mosbar"><i style="width:'+pct+"%;background:"+st.color+'"></i></div></td>'+
+        '<td class="num" data-label="Earliest expiry">'+(ee?expLabel(ee):"—")+"</td>"+
+        '<td data-label="Status"><span class="badge '+st.cls+'">'+st.label+"</span></td></tr>";
+      if(openItem===it.code){
+        rows+='<tr class="detail"><td colspan="8">'+stockCardHtml(it)+"</td></tr>";
+      }
+    });
+    if(rows)html+='<tr class="classrow"><td colspan="8">'+cls[1]+' <span class="small">· '+cls[2]+"</span></td></tr>"+rows;
+  });
+  $("stockTable").querySelector("tbody").innerHTML=shown?html:
+    '<tr><td colspan="8"><div class="empty">No item in this filter.</div></td></tr>';
+  Array.prototype.forEach.call(document.querySelectorAll("tr.itemrow"),function(row){
+    function toggle(){var c=row.getAttribute("data-item");openItem=openItem===c?null:c;renderList()}
+    row.addEventListener("click",toggle);
+    row.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle()}});
+  });
+}
+
+/* ================= movements ================= */
+var MOVE_TYPES={
+  recIntl:{dir:"in",label:"Receipt — international order",cat:"rIntl",
+    places:["MSF procurement centre (international order)","Capital coordination stock"],
+    placeLabel:"Origin",doc:"WB-2027-001"},
+  recLocal:{dir:"in",label:"Receipt — local purchase",cat:"rLocal",
+    places:["Local supplier (validated)","National pharmacy / MoH store"],
+    placeLabel:"Origin",doc:"LP-2027-001"},
+  recOther:{dir:"in",label:"Receipt — donation / transfer in",cat:"rOther",
+    places:["Transfer from another project","Donation (validated)","Return from end-user unit"],
+    placeLabel:"Origin",doc:"TR-2027-001"},
+  cons:{dir:"out",label:"Issue to end-user unit",cat:"cons",
+    places:["Hospital pharmacy (end-user)","Maternity","Emergency / ICU","Outpatient department (OPD)","Mobile clinic","Therapeutic feeding centre"],
+    placeLabel:"Destination",doc:"ODF-2027-014"},
+  trans:{dir:"out",label:"Transfer / donation out",cat:"trans",
+    places:["Transfer to another project","Donation (approved by MedCo)","Return to coordination stock"],
+    placeLabel:"Destination",doc:"TR-2027-002"},
+  loss:{dir:"loss",label:"Expired / damaged / loss",cat:"loss",
+    places:["Expired","Damaged / breakage","Cold-chain break","Inventory difference (investigated)"],
+    placeLabel:"Reason",doc:"EXP-2027-001"}
+};
+function moveType(){return $("fType").value}
+function isReceipt(){return MOVE_TYPES[moveType()].dir==="in"}
+function fillPlaces(){
+  var t=MOVE_TYPES[moveType()];
+  $("fPlace").innerHTML=t.places.map(function(p){return "<option>"+esc(p)+"</option>"}).join("");
+  $("fPlaceLabel").innerHTML=t.placeLabel+' <span class="pt">associação</span>';
+  $("fDoc").value=t.doc;
+  $("wrapLotIn").hidden=!isReceipt();
+  $("wrapExpiry").hidden=!isReceipt();
+  $("wrapLotLoss").hidden=moveType()!=="loss";
+}
+function fillItemSelect(){
+  var cur=$("fItem").value;
+  $("fItem").innerHTML=state.items.map(function(it){
+    return '<option value="'+it.code+'">'+it.code+" — "+esc(it.name)+" (stock "+fmt(usable(it))+" "+it.unit+")</option>"}).join("");
+  if(cur&&itemByCode(cur))$("fItem").value=cur;
+  else if(itemByCode("AMOX500"))$("fItem").value="AMOX500";
+  fillLossLots();
+}
+function fillLossLots(){
+  var it=itemByCode($("fItem").value);if(!it)return;
+  $("fUnit").textContent="("+it.unit+" — nunca caixas)";
+  var lots=sortedBatches(it).filter(function(b){return b.qty>0});
+  $("fLotLoss").innerHTML=lots.length?lots.map(function(b){
+    return '<option value="'+esc(b.lot)+"|"+b.exp+'">'+esc(b.lot)+" · exp. "+expLabel(b.exp)+" · "+fmt(b.qty)+" "+it.unit+
+      (isExpired(b)?" · EXPIRED":"")+"</option>"}).join(""):'<option value="">no batch with stock</option>';
+}
+function allocation(it,qty){
+  var left=qty,parts=[];
+  sortedBatches(it).forEach(function(b){
+    if(left<=0||b.qty<=0||isExpired(b))return;
+    var take=Math.min(left,b.qty);parts.push({lot:b.lot,exp:b.exp,qty:take});left-=take;
+  });
+  return{parts:parts,missing:left};
+}
+function preview(){
+  var it=itemByCode($("fItem").value),qty=parseInt($("fQty").value,10),box=$("preview");
+  if(!box)return;
+  box.classList.remove("err");
+  if(!it||!qty||qty<=0){box.innerHTML="Informa uma quantidade em unidades, maior que zero, para ver a prévia do lançamento.";return}
+  var t=MOVE_TYPES[moveType()];
+  if(isReceipt()){
+    var lot=($("fLot").value||"").trim(),exp=$("fExpiry").value;
+    if(!lot){box.innerHTML="Receipt needs <b>batch number</b> and <b>expiry date</b> — sem isso não há rastreabilidade. Confere também a packing list e o waybill antes de integrar ao estoque.";return}
+    if(!exp){box.innerHTML="Informa a validade do lote que está entrando.";return}
+    var short=monthsToExpiry({exp:exp})<6;
+    box.innerHTML="<b>"+t.label+"</b>: "+fmt(qty)+" "+it.unit+" · batch <span class='mono'>"+esc(lot)+
+      "</span> · exp. "+expLabel(exp)+" · from "+esc($("fPlace").value)+
+      ". New usable stock: <b>"+fmt(usable(it)+qty)+" "+it.unit+"</b> ("+fmt1((usable(it)+qty)/it.fmc)+" months)."+
+      (short?' <b>Attention: short expiry (&lt; 6 months)</b> — confere se o consumo dá conta antes de aceitar, e avisa a coordenação.':"");
+  }else if(moveType()==="loss"){
+    var sel=$("fLotLoss").value;
+    if(!sel){box.classList.add("err");box.innerHTML="Não há lote com saldo para registrar perda neste item.";return}
+    var lot2=sel.split("|")[0],b=it.batches.filter(function(x){return x.lot===lot2})[0];
+    if(qty>b.qty){box.classList.add("err");
+      box.innerHTML="<b>Quantity above batch stock:</b> batch <span class='mono'>"+esc(lot2)+"</span> holds "+fmt(b.qty)+" "+it.unit+".";return}
+    box.innerHTML="<b>"+t.label+"</b>: "+fmt(qty)+" "+it.unit+" from batch <span class='mono'>"+esc(lot2)+
+      "</span> (exp. "+expLabel(b.exp)+") · reason: "+esc($("fPlace").value)+
+      ". Perda <b>não</b> entra no consumo — aparece separada na coluna H do relatório mensal.";
+  }else{
+    var a=allocation(it,qty);
+    if(a.missing>0){box.classList.add("err");
+      box.innerHTML="<b>Insufficient usable stock:</b> "+fmt(usable(it))+" "+it.unit+" available, missing "+fmt(a.missing)+
+        ". Lotes vencidos em quarentena nunca saem para consumo. Reduz a quantidade, registra a entrada que chegou ou escala o risco de ruptura.";return}
+    box.innerHTML="<b>"+t.label+"</b> — FEFO issue of "+fmt(qty)+" "+it.unit+" to "+esc($("fPlace").value)+":<ul>"+
+      a.parts.map(function(p){return "<li>batch <span class='mono'>"+esc(p.lot)+"</span> (exp. "+expLabel(p.exp)+"): <b>"+fmt(p.qty)+"</b></li>"}).join("")+
+      "</ul>Stock after issue: <b>"+fmt(usable(it)-qty)+" "+it.unit+"</b> ("+fmt1((usable(it)-qty)/it.fmc)+" months of stock).";
+  }
+}
+function applyMove(){
+  if(role<1){toast("Read-only profile — troca o perfil para lançar movimentos.");return}
+  var it=itemByCode($("fItem").value),qty=parseInt($("fQty").value,10);
+  if(!it||!qty||qty<=0){toast("Informa uma quantidade válida em unidades.");return}
+  var t=MOVE_TYPES[moveType()],place=$("fPlace").value,doc=($("fDoc").value||"—").trim()||"—";
+  var note=($("fNote").value||"").trim();
+  var dateVal=$("fDate").value;
+  var dateLabel=dateVal?dateVal.split("-").reverse().join("/"):"15/"+pad(state.period.m)+"/"+state.period.y;
+  if(isReceipt()){
+    var lot=($("fLot").value||"").trim(),exp=$("fExpiry").value;
+    if(!lot||!exp){toast("Receipt precisa de lote e validade.");preview();return}
+  }
+  if(!isReceipt()&&moveType()!=="loss"&&allocation(it,qty).missing>0){
+    toast("Saldo utilizável insuficiente para essa saída.");preview();return}
+  if(moveType()==="loss"){
+    var sel=$("fLotLoss").value;if(!sel){toast("Sem lote para registrar perda.");return}
+    var b0=it.batches.filter(function(x){return x.lot===sel.split("|")[0]})[0];
+    if(qty>b0.qty){toast("Quantidade maior que o saldo do lote.");preview();return}
+  }
+  undoStack.push(JSON.stringify(state));
+  var s=sess(it.code),detail="";
+  if(isReceipt()){
+    var lot2=($("fLot").value||"").trim(),exp2=$("fExpiry").value;
+    var ex=it.batches.filter(function(b){return b.lot===lot2&&b.exp===exp2})[0];
+    if(ex)ex.qty+=qty;else it.batches.push({lot:lot2,exp:exp2,qty:qty});
+    s[t.cat]+=qty;detail="batch "+lot2+" · exp. "+expLabel(exp2);
+    ledgerLine(it,{date:dateLabel,what:t.label,assoc:place,doc:doc,inQty:qty,outQty:0,
+      balance:totalStock(it),remark:detail+(note?" · "+note:"")});
+  }else if(moveType()==="loss"){
+    var lot3=$("fLotLoss").value.split("|")[0];
+    it.batches.filter(function(b){return b.lot===lot3})[0].qty-=qty;
+    s.loss+=qty;detail="batch "+lot3+" · "+place;
+    ledgerLine(it,{date:dateLabel,what:t.label,assoc:place,doc:doc,inQty:0,outQty:qty,
+      balance:totalStock(it),remark:detail+(note?" · "+note:"")});
+  }else{
+    var a=allocation(it,qty);
+    a.parts.forEach(function(p){
+      it.batches.filter(function(b){return b.lot===p.lot&&b.exp===p.exp})[0].qty-=p.qty;});
+    s[t.cat]+=qty;
+    detail="FEFO: "+a.parts.map(function(p){return p.lot+" ("+fmt(p.qty)+")"}).join(", ");
+    ledgerLine(it,{date:dateLabel,what:t.label,assoc:place,doc:doc,inQty:0,outQty:qty,
+      balance:totalStock(it),remark:detail+(note?" · "+note:"")});
+  }
+  state.log.unshift({dir:t.dir,label:t.label,code:it.code,name:it.name,qty:qty,unit:it.unit,
+    detail:detail,place:place,doc:doc,note:note,date:dateLabel,n:state.log.length+1});
+  delete state.physical[it.code];
+  renderAll();
+  toast(t.label+" recorded — stock card updated.");
+}
+function renderLog(){
+  $("logEmpty").style.display=state.log.length?"none":"block";
+  $("btnUndo").disabled=!undoStack.length||role<1;
+  var icons={in:"+",out:"−",loss:"!"};
+  $("log").innerHTML=state.log.map(function(m){
+    return '<li><div class="dir '+m.dir+'">'+icons[m.dir]+'</div><div><b>'+esc(m.label)+" · "+fmt(m.qty)+" "+m.unit+
+      "</b> — "+esc(m.name)+'<div class="when">#'+m.n+" · "+m.date+" · "+esc(m.detail)+" · "+esc(m.place)+
+      " · doc. "+esc(m.doc)+(m.note?" · “"+esc(m.note)+"”":"")+"</div></div></li>";
+  }).join("");
+}
+
+/* ================= closing ================= */
+function renderClosing(){
+  var devItems=state.items.filter(function(it){return deviation(it)!==0});
+  var expiredLeft=state.items.filter(function(it){return expiredQty(it)>0});
+  var steps=[
+    {done:state.log.length>0,text:"<b>Encode the period movements</b> — todos os movimentos lançados e conferidos contra os stock cards físicos ("+state.log.length+" nesta sessão)."},
+    {done:expiredLeft.length===0,text:"<b>Quarantine expired / damaged stock</b> — "+
+      (expiredLeft.length?expiredLeft.map(function(it){return it.code+" ("+fmt(expiredQty(it))+" "+it.unit+")"}).join(", ")+" ainda em quarentena: registra a perda antes de fechar."
+        :"nenhum lote vencido pendente.")},
+    {done:devItems.length===0,text:"<b>Physical inventory, no movements during the count</b> — "+
+      (devItems.length?devItems.length+" item(ns) com desvio físico × teórico para esclarecer."
+        :"físico confere com o teórico em todos os itens.")},
+    {done:false,text:"<b>Close the month</b> — o consumo de "+periodLabelPt()+" entra no AMC, o relatório mensal fecha e "+MONTHS_PT[state.period.m%12]+" abre. Só o Pharmacy Supervisor fecha."}
+  ];
+  $("closingChecklist").innerHTML=steps.map(function(s){
+    return '<li class="'+(s.done?"done":"")+'"><span class="box">'+(s.done?"✓":"")+"</span><span>"+s.text+"</span></li>";
+  }).join("");
+  $("inventoryTable").querySelector("tbody").innerHTML=state.items.map(function(it){
+    var dev=deviation(it);
+    var reading=dev===0?'<span class="badge b-green">MATCH</span>'
+      :dev<0?'<span class="badge b-red">SHORTAGE — investigate</span>'
+      :'<span class="badge b-amber">SURPLUS — investigate</span>';
+    return "<tr><td><span class='mono' style='color:var(--muted)'>"+it.code+"</span> <b>"+esc(it.name)+"</b>"+
+      '<span class="small">'+esc(it.pt)+"</span></td>"+
+      '<td class="num" data-label="Theoretical">'+fmt(theoretical(it))+" "+it.unit+"</td>"+
+      '<td class="num" data-label="Physical count"><input class="cell" type="number" min="0" step="1" value="'+
+        physicalOf(it)+'" data-physical="'+it.code+'" data-role-min="1" aria-label="Physical count of '+it.code+'"></td>'+
+      '<td class="num" data-label="Deviation"><span class="'+(dev<0?"dev-neg":dev>0?"dev-pos":"")+'">'+
+        (dev>0?"+":"")+fmt(dev)+"</span></td>"+
+      '<td data-label="Reading">'+reading+"</td></tr>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-physical]"),function(inp){
+    inp.addEventListener("change",function(){
+      var v=parseInt(inp.value,10);
+      state.physical[inp.getAttribute("data-physical")]=(isNaN(v)||v<0)?0:v;
+      renderClosing();renderReports();applyRole();
+    });
+  });
+  $("closingSummary").textContent=devItems.length
+    ?devItems.length+" desvio(s) em aberto — investiga antes de fechar."
+    :"Sem desvios. Pronto para fechar "+periodLabel()+".";
+}
+function closeMonth(){
+  if(role<2){toast("Só o Pharmacy Supervisor fecha o mês.");return}
+  undoStack.push(JSON.stringify(state));
+  var closedLabel=periodLabel(),closedPt=periodLabelPt();
+  var devCount=0;
+  state.items.forEach(function(it){
+    var dev=deviation(it),s=sess(it.code);
+    if(dev!==0){
+      devCount++;
+      if(dev<0){
+        var left=-dev;
+        sortedBatches(it).forEach(function(b){
+          if(left<=0||b.qty<=0)return;
+          var take=Math.min(left,b.qty);b.qty-=take;left-=take;});
+      }else{
+        var target=sortedBatches(it).filter(function(b){return !isExpired(b)})[0];
+        if(target)target.qty+=dev;
+        else it.batches.push({lot:"ADJ-"+state.period.y+pad(state.period.m),
+          exp:(state.period.y+1)+"-"+pad(state.period.m),qty:dev});
+      }
+      ledgerLine(it,{date:"30/"+pad(state.period.m)+"/"+state.period.y,
+        what:"INVENTORY — deviation after investigation",assoc:"Central Pharmacy",doc:"INV-"+state.period.y+"-"+pad(state.period.m),
+        inQty:dev>0?dev:0,outQty:dev<0?-dev:0,balance:totalStock(it),
+        remark:"physical "+fmt(physicalOf(it))+" vs theoretical "+fmt(physicalOf(it)-dev)});
+    }
+    ledgerLine(it,{date:"30/"+pad(state.period.m)+"/"+state.period.y,
+      what:"CLOSING "+closedLabel,assoc:"Central Pharmacy",doc:"—",inQty:0,outQty:0,
+      balance:totalStock(it),
+      remark:"consumption "+fmt(s.cons)+" "+it.unit+" enters the AMC"});
+    it.prev=[it.prev[1],it.prev[2],s.cons];
+  });
+  state.session={};state.physical={};state.ordered={};state.log=[];
+  state.closedCount++;
+  state.period.m++;
+  if(state.period.m>12){state.period.m=1;state.period.y++}
+  state.items.forEach(function(it){
+    ledgerLine(it,{date:"01/"+pad(state.period.m)+"/"+state.period.y,
+      what:"REPORT — opening balance",assoc:"Central Pharmacy",doc:"—",inQty:0,outQty:0,
+      balance:totalStock(it),remark:"opening of "+periodLabel()});
+  });
+  $("fDate").value=state.period.y+"-"+pad(state.period.m)+"-15";
+  renderAll();
+  toast(closedPt+" fechado"+(devCount?" com "+devCount+" desvio(s) registrado(s)":" sem desvios")+
+    ". AMC atualizado — "+periodLabel()+" aberto.");
+}
+
+/* ================= FMC & order form ================= */
+function renderOrder(){
+  $("oOF").textContent=params.of+(params.of===1?" month":" months");
+  $("oLT").textContent=String(params.lt).replace(".",",")+(params.lt===1?" month":" months");
+  $("oSS").textContent=String(params.ss).replace(".",",")+(params.ss===1?" month":" months");
+  $("formula").innerHTML="<b>Order</b> = (running stock + buffer stock + consumption during lead time) − (inventory + orders not yet delivered)"+
+    "<br>= FMC × (OF "+params.of+" + SS "+params.ss+" + LT "+params.lt+") − stock − on order"+
+    " &nbsp;·&nbsp; <b>target coverage "+targetMonths()+" months</b> · warning level "+warningMonths()+" months";
+  var only=$("onlyOrder").checked,total=0,lines=0;
+  var rows=state.items.filter(function(it){return !only||qtyOrdered(it)>0}).map(function(it){
+    var q=qtyOrdered(it),line=q*it.price;total+=line;if(q>0)lines++;
+    var variance=amc(it)>0?Math.round((it.fmc/amc(it)-1)*100):0;
+    return "<tr><td><span class='mono' style='color:var(--muted)'>"+it.code+"</span> <b>"+esc(it.name)+"</b>"+
+      '<span class="small">'+esc(it.pt)+" · "+it.unit+"</span></td>"+
+      '<td class="num" data-label="AMC">'+fmt(amc(it))+"</td>"+
+      '<td class="num" data-label="FMC"><input class="cell" type="number" min="0" step="1" value="'+it.fmc+
+        '" data-fmc="'+it.code+'" data-supervisor="1" aria-label="FMC of '+it.code+'">'+
+        (Math.abs(variance)>=15?'<span class="small">'+(variance>0?"+":"")+variance+"% vs AMC</span>":"")+"</td>"+
+      '<td class="num" data-label="Stock">'+fmt(usable(it))+"</td>"+
+      '<td class="num" data-label="Months of stock">'+fmt1(mos(it))+"</td>"+
+      '<td class="num" data-label="On order"><input class="cell" type="number" min="0" step="1" value="'+it.onOrder+
+        '" data-onorder="'+it.code+'" data-supervisor="1" aria-label="On order of '+it.code+'"></td>'+
+      '<td class="num" data-label="Suggested"><b>'+(suggested(it)>0?fmt(suggested(it)):"—")+"</b></td>"+
+      '<td class="num" data-label="Qty ordered"><input class="cell" type="number" min="0" step="1" value="'+q+
+        '" data-ordered="'+it.code+'" data-supervisor="1" aria-label="Quantity ordered of '+it.code+'"></td>'+
+      '<td class="num" data-label="Unit price">'+it.price.toFixed(2)+"</td>"+
+      '<td class="num" data-label="Line total"><b>'+line.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"</b></td></tr>";
+  }).join("");
+  $("orderTable").querySelector("tbody").innerHTML=rows||
+    '<tr><td colspan="10"><div class="empty">No item needs ordering with these parameters.</div></td></tr>';
+  $("orderTotal").innerHTML="<b>"+lines+" lines</b> · order value ≈ <b>€ "+
+    total.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"</b> (fictitious prices)";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-fmc]"),function(inp){
+    inp.addEventListener("change",function(){
+      var it=itemByCode(inp.getAttribute("data-fmc"));
+      it.fmc=Math.max(0,parseInt(inp.value,10)||0);
+      delete state.ordered[it.code];
+      renderAll();
+      toast("FMC of "+it.code+" updated to "+fmt(it.fmc)+" — order recalculated.");
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-onorder]"),function(inp){
+    inp.addEventListener("change",function(){
+      var it=itemByCode(inp.getAttribute("data-onorder"));
+      it.onOrder=Math.max(0,parseInt(inp.value,10)||0);
+      delete state.ordered[it.code];
+      renderAll();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ordered]"),function(inp){
+    inp.addEventListener("change",function(){
+      state.ordered[inp.getAttribute("data-ordered")]=Math.max(0,parseInt(inp.value,10)||0);
+      renderOrder();applyRole();
+    });
+  });
+  applyRole();
+}
+function orderText(){
+  var lines=["INTERNATIONAL MEDICAL ORDER — TRAINING (fictitious data)",
+    "Project: District Hospital · Stock: Central Pharmacy · Period: "+periodLabel(),
+    "Order frequency: "+params.of+" months · Lead time: "+params.lt+" months · Safety stock: "+params.ss+" months",
+    "Target coverage: "+targetMonths()+" months (FMC-based)",""];
+  var total=0;
+  state.items.forEach(function(it){
+    var q=qtyOrdered(it);if(q<=0)return;
+    total+=q*it.price;
+    lines.push(it.code+"  "+it.name+"  ["+it.unit+"]  AMC "+fmt(amc(it))+"  FMC "+fmt(it.fmc)+
+      "  stock "+fmt(usable(it))+" ("+fmt1(mos(it))+" months)  on order "+fmt(it.onOrder)+
+      "  ORDER "+fmt(q)+"  = EUR "+(q*it.price).toFixed(2));
+  });
+  lines.push("","Total order value ≈ EUR "+total.toFixed(2)+" (fictitious prices)",
+    "Flow: project prepares → MedCo validates → HQ validates → procurement centre ships after green light.");
+  return lines.join("\n");
+}
+
+/* ================= reports ================= */
+function renderReports(){
+  $("monthlyTable").querySelector("tbody").innerHTML=state.items.map(function(it){
+    var s=sess(it.code),ee=earliestExpiry(it),dev=deviation(it);
+    return "<tr><td><span class='mono' style='color:var(--muted)'>"+it.code+"</span> <b>"+esc(it.name)+"</b>"+
+      '<span class="small">'+it.unit+"</span></td>"+
+      '<td class="num" data-label="A Opening">'+fmt(opening(it))+"</td>"+
+      '<td class="num" data-label="Earliest expiry">'+(ee?expLabel(ee):"—")+"</td>"+
+      '<td class="num" data-label="B MSF supplier">'+fmt(s.rIntl)+"</td>"+
+      '<td class="num" data-label="C Local purchase">'+fmt(s.rLocal)+"</td>"+
+      '<td class="num" data-label="D Others">'+fmt(s.rOther)+"</td>"+
+      '<td class="num" data-label="E Total receipt"><b>'+fmt(receipts(s))+"</b></td>"+
+      '<td class="num" data-label="F Consumption">'+fmt(s.cons)+"</td>"+
+      '<td class="num" data-label="G Donation/transfer">'+fmt(s.trans)+"</td>"+
+      '<td class="num" data-label="H Expired/damaged">'+fmt(s.loss)+"</td>"+
+      '<td class="num" data-label="I Total outs"><b>'+fmt(outs(s))+"</b></td>"+
+      '<td class="num" data-label="J Theoretical"><b>'+fmt(theoretical(it))+"</b></td>"+
+      '<td class="num" data-label="K Physical">'+fmt(physicalOf(it))+"</td>"+
+      '<td class="num" data-label="L Deviation"><span class="'+(dev<0?"dev-neg":dev>0?"dev-pos":"")+'">'+
+        (dev>0?"+":"")+fmt(dev)+"</span></td>"+
+      '<td class="num" data-label="M Months of stock">'+fmt1(mos(it))+"</td>"+
+      '<td class="num" data-label="N AMC">'+fmt(amc(it))+"</td></tr>";
+  }).join("");
+  var watch=[];
+  state.items.forEach(function(it){sortedBatches(it).forEach(function(b){
+    if(b.qty>0&&(isExpired(b)||monthsToExpiry(b)<=6))watch.push({it:it,b:b});});});
+  watch.sort(function(x,y){return x.b.exp<y.b.exp?-1:1});
+  $("expiryWatch").innerHTML=watch.length?watch.map(function(w){
+    var cover=w.it.fmc>0?w.b.qty/w.it.fmc:0,m=monthsToExpiry(w.b);
+    var verdict=isExpired(w.b)?'<span class="badge b-red">EXPIRED — quarantine + loss</span>'
+      :cover<=m?'<span class="badge b-green">consumption covers it before expiry</span>'
+      :'<span class="badge b-amber">risk of leftover — prioritise use / transfer</span>';
+    return '<div class="batchline'+(isExpired(w.b)?" expired":"")+'"><span class="mono"><b>'+esc(w.b.lot)+"</b></span>"+
+      "<span>"+esc(w.it.name)+"</span><span>exp. "+expLabel(w.b.exp)+" · FMC "+fmt(w.it.fmc)+" "+w.it.unit+"/month</span>"+
+      verdict+'<span class="qty">'+fmt(w.b.qty)+" "+w.it.unit+"</span></div>";
+  }).join(""):'<div class="empty">No batch expiring within 6 months.</div>';
+  var groups=[
+    ["Stock-out risk / below warning",state.items.filter(function(it){
+      var k=status(it).key;return k==="critical"||k==="warning"}),
+      function(it){return fmt1(mos(it))+" months of stock (warning level "+warningMonths()+" months)"}],
+    ["Overstock / sleeping stock",state.items.filter(function(it){
+      var k=status(it).key;return k==="overstock"||k==="sleeping"}),
+      function(it){return fmt1(mos(it))+" months — candidato a transferência/doação aprovada, não a novo pedido"}],
+    ["Consumption trend vs AMC (FMC adjusted)",state.items.filter(function(it){
+      return amc(it)>0&&Math.abs(it.fmc/amc(it)-1)>=0.15}),
+      function(it){return "AMC "+fmt(amc(it))+" → FMC "+fmt(it.fmc)+" ("+
+        (it.fmc>amc(it)?"+":"")+Math.round((it.fmc/amc(it)-1)*100)+"%) — investigar causa: estação, surto, protocolo ou erro de lançamento"}]
+  ];
+  $("analysis").innerHTML=groups.map(function(g){
+    return "<h3 style='margin:14px 0 7px;font-size:.95rem'>"+g[0]+" ("+g[1].length+")</h3>"+
+      (g[1].length?g[1].map(function(it){
+        return '<div class="batchline"><span class="mono"><b>'+it.code+"</b></span><span>"+esc(it.name)+
+          "</span><span style='color:var(--muted)'>"+g[2](it)+"</span>"+
+          '<span class="qty">'+fmt(usable(it))+" "+it.unit+"</span></div>";
+      }).join(""):'<p class="hint">Nenhum item neste grupo.</p>');
+  }).join("");
+  $("reportPreview").innerHTML='<div class="en-t">“'+esc(reportText("en").split("\n")[0])+"”</div>"+
+    '<div class="pt-t" style="margin-top:6px">'+esc(reportText("pt").split("\n").slice(0,3).join(" "))+"</div>"+
+    '<div class="hint" style="margin-top:8px">Prévia — o botão copia o resumo completo para treinar na sessão de inglês.</div>';
+}
+function reportText(lang){
+  var crit=state.items.filter(function(it){return status(it).key==="critical"||status(it).key==="warning"});
+  var order=state.items.filter(function(it){return qtyOrdered(it)>0});
+  var devs=state.items.filter(function(it){return deviation(it)!==0});
+  var lines=[];
+  if(lang==="en"){
+    lines.push("Monthly pharmacy report — "+periodLabel()+" (training scenario, fictitious data).");
+    lines.push("We recorded "+state.log.length+" stock movements in the central pharmacy this period.");
+    lines.push(crit.length?("Items at risk of stock-out or below the warning level: "+
+      crit.map(function(it){return it.name+" ("+mos(it).toFixed(1)+" months of stock, FMC "+fmt(it.fmc)+")"}).join("; ")+".")
+      :"No item is below the warning level.");
+    lines.push(devs.length?("Physical inventory shows deviations on "+devs.length+" items, under investigation before closing.")
+      :"The physical inventory matches the theoretical stock on every item.");
+    state.items.forEach(function(it){var s=sess(it.code);
+      lines.push(it.code+" "+it.name+": opening "+fmt(opening(it))+", receipts "+fmt(receipts(s))+
+        ", consumption "+fmt(s.cons)+", transfers "+fmt(s.trans)+", expired/damaged "+fmt(s.loss)+
+        ", closing "+fmt(theoretical(it))+" "+it.unit+". AMC "+fmt(amc(it))+", FMC "+fmt(it.fmc)+
+        ", "+mos(it).toFixed(1)+" months of stock. Quantity ordered: "+fmt(qtyOrdered(it))+" "+it.unit+".");});
+    lines.push(order.length?("The international order form has "+order.length+" lines, based on the FMC and a target coverage of "+targetMonths()+" months.")
+      :"No order is needed in this cycle.");
+  }else{
+    lines.push("Relatório mensal da farmácia — "+periodLabelPt()+" (cenário de treino, dados fictícios).");
+    lines.push("Movimentos registrados na farmácia central no período: "+state.log.length+".");
+    lines.push(crit.length?("Itens em risco de ruptura ou abaixo do nível de alerta: "+
+      crit.map(function(it){return it.name+" ("+fmt1(mos(it))+" meses de estoque, FMC "+fmt(it.fmc)+")"}).join("; ")+".")
+      :"Nenhum item abaixo do nível de alerta.");
+    lines.push(devs.length?("Inventário físico com desvio em "+devs.length+" item(ns), em investigação antes do fechamento.")
+      :"Inventário físico confere com o teórico em todos os itens.");
+    state.items.forEach(function(it){var s=sess(it.code);
+      lines.push(it.code+" "+it.name+": inicial "+fmt(opening(it))+", entradas "+fmt(receipts(s))+
+        ", consumo "+fmt(s.cons)+", transferências "+fmt(s.trans)+", vencidos/danificados "+fmt(s.loss)+
+        ", final "+fmt(theoretical(it))+" "+it.unit+". AMC "+fmt(amc(it))+", FMC "+fmt(it.fmc)+
+        ", "+fmt1(mos(it))+" meses de estoque. Pedido: "+fmt(qtyOrdered(it))+" "+it.unit+".");});
+  }
+  return lines.join("\n");
+}
+
+/* ================= practice ================= */
+var QUIZ=[
+ {q:"1 · FEFO na prática",ctx:"Amoxicilina: lote A2409 vence em mar/2027 (1.800 caps) e lote A2412 vence em set/2027 (7.200 caps). A farmácia do hospital pede 500 cápsulas. De onde sai?",
+  opts:["Do lote A2412, que tem mais saldo","Do lote A2409, que vence primeiro","Metade de cada lote, para equilibrar"],right:1,
+  why:"FEFO — <i>first expiry, first out</i>. Sai sempre o lote que vence antes, independente do tamanho. É isso que evita vencimento na prateleira."},
+ {q:"2 · AMC × FMC",ctx:"O antimalárico consumiu 700 → 900 → 1.100 (AMC 900) e a estação chuvosa está começando. O FMC foi ajustado para 1.200. Qual número dimensiona o pedido?",
+  opts:["O AMC de 900 — só o passado conta","O FMC de 1.200 — consumo previsto, já ajustado","A média dos dois, 1.050"],right:1,
+  why:"AMC é o passado (média dos meses fechados); <b>FMC</b> é a previsão — AMC corrigido por estação, surto esperado, novo protocolo ou mudança de atividade. O pedido nasce do FMC; o AMC é a base e o controle de sanidade."},
+ {q:"3 · Quanto pedir?",ctx:"Paracetamol: FMC 4.000, saldo 16.000, já pedido 2.000. OF 3 + LT 2 + SS 1 = cobertura-alvo de 6 meses. Quanto entra no order form?",
+  opts:["4.000 comprimidos","6.000 comprimidos","8.000 comprimidos"],right:1,
+  why:"Meta = 4.000 × 6 = 24.000. Pedido = 24.000 − 16.000 (saldo) − 2.000 (on order) = <b>6.000</b>. É a fórmula do guia: (running stock + buffer + consumo no lead time) − (estoque + pedidos não entregues)."},
+ {q:"4 · Fechamento com desvio",ctx:"No inventário de fechamento, a ceftriaxona teórica é 1.300 e a contagem física dá 1.260. Qual a sequência certa?",
+  opts:["Ajustar o sistema para 1.260 e fechar","Investigar: lançamento faltando, saída não registrada, lote trocado — e só então registrar o desvio e fechar","Ignorar, 40 frascos é pouco"],right:1,
+  why:"Desvio (<i>deviation</i>) é sinal, não número para apagar. Primeiro se procura a causa; o que sobra depois da investigação vira linha de inventário no stock card. E durante a contagem, nenhum movimento entra ou sai."},
+ {q:"5 · Lote vencido",ctx:"Na contagem, tu acha 40 frascos de ceftriaxona vencidos em dez/2026 misturados ao estoque. E agora?",
+  opts:["Usar primeiro, antes que vença mais","Separar em quarentena, registrar como perda (coluna H) e tirar do saldo utilizável","Deixar no saldo e decidir no próximo fechamento"],right:1,
+  why:"Vencido sai do utilizável na hora: quarentena física, registro de perda e investigação de por que sobrou. Nunca sai para paciente, nunca infla o saldo — e perda não entra no consumo, senão o AMC e o pedido inflam junto."},
+ {q:"6 · Stock card e associação",ctx:"Chegou um pedido internacional: 10 caixas de 1.000 comprimidos, waybill WB-2027-001. Como entra no stock card?",
+  opts:["10 unidades, origem: fornecedor","10.000 comprimidos, com lote, validade, origem e documento associados","Só no sistema; stock card é opcional quando há computador"],right:1,
+  why:"Quantidade sempre em <b>unidades de distribuição</b> (comprimidos, frascos, ampolas), nunca em caixas — a embalagem muda, a unidade não. Todo movimento tem associação (origem/destino) e documento, e o stock card físico continua obrigatório mesmo com o Isystock."}
+];
+var quizState=QUIZ.map(function(){return null});
+function renderQuiz(){
+  $("quiz").innerHTML=QUIZ.map(function(item,qi){
+    var answered=quizState[qi]!==null;
+    return '<div class="quiz-q"><h3>'+item.q+'</h3><p class="ctx">'+item.ctx+'</p><div class="opts">'+
+      item.opts.map(function(o,oi){
+        var cls=answered?(oi===item.right?"right":oi===quizState[qi]?"wrong":""):"";
+        return '<button data-q="'+qi+'" data-o="'+oi+'" class="'+cls+'" '+(answered?"disabled":"")+">"+o+"</button>";
+      }).join("")+'</div><div class="feedback'+(answered?" show":"")+'">'+
+      (answered?(quizState[qi]===item.right?"<b>Isso.</b> ":"<b>Não foi dessa vez.</b> ")+item.why:"")+"</div></div>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#quiz .opts button"),function(btn){
+    btn.addEventListener("click",function(){
+      quizState[+btn.getAttribute("data-q")]=+btn.getAttribute("data-o");renderQuiz();
+    });
+  });
+  var done=quizState.filter(function(x){return x!==null}).length;
+  var score=quizState.filter(function(x,i){return x===QUIZ[i].right}).length;
+  $("score").textContent=score+" / "+QUIZ.length;
+  $("scoreMsg").textContent=done===0?"Nenhuma resposta ainda."
+    :done<QUIZ.length?done+" de "+QUIZ.length+" respondidas."
+    :score===QUIZ.length?"Gabaritou — esse é o raciocínio que a entrevista quer ouvir."
+    :score>=4?"Bom nível. Relê as explicações das que escaparam e refaz."
+    :"Relê as explicações, mexe no simulador e refaz — é assim que fixa.";
+}
+var GLOSSARY=[
+ ["Standard list / MSL","Lista padrão de medicamentos e materiais do projeto (Medical Standard List). Só entra no estoque o que está nela."],
+ ["Stock card","Ficha física de estoque, uma por item. Continua obrigatória mesmo com o sistema."],
+ ["Movement association","A origem/destino e o documento ligados a cada movimento (waybill, order/delivery form)."],
+ ["End-user unit","Unidade consumidora: maternidade, emergência, clínica móvel… quem recebe da farmácia central."],
+ ["AMC — average monthly consumption","Consumo médio mensal dos últimos meses fechados. Só consumo, sem perdas."],
+ ["FMC — forecasted monthly consumption","Consumo mensal previsto: o AMC ajustado por estação, surto, protocolo e atividade. Dimensiona o pedido."],
+ ["Months of stock","Meses de estoque: saldo utilizável ÷ FMC. O termômetro do risco de ruptura."],
+ ["Warning level","Nível de alerta: abaixo dele, o item entra na lista de preocupação (aqui, FMC × (lead time + segurança))."],
+ ["Running stock / buffer stock","Running: consumo entre entregas. Buffer: colchão contra atraso, perda e aumento de consumo."],
+ ["Lead time / order frequency","Lead time: pedido → entrega. Order frequency: de quanto em quanto tempo se pede."],
+ ["Closing","Fechamento mensal: inventário, desvio esclarecido, AMC atualizado, período novo aberto."],
+ ["Deviation","Diferença entre estoque físico e teórico no inventário. Investiga-se antes de registrar."],
+ ["Sleeping stock / overstock","Estoque parado ou em excesso: meses demais de cobertura — candidato a transferência, não a pedido."],
+ ["Pre-expiry","Lote perto de vencer (vigilância de 6 meses). Priorizar uso ou transferir antes que vire perda."],
+ ["On order","Quantidade já pedida e a caminho — desconta do próximo pedido."],
+ ["Quarantine","Área separada para vencido, danificado ou suspeito, fora do saldo utilizável."]
+];
+var PHRASES=[
+ ["We have four months of stock of ceftriaxone, based on a forecasted monthly consumption of three hundred vials.",
+  "Temos quatro meses de estoque de ceftriaxona, com base num consumo mensal previsto de trezentos frascos."],
+ ["This batch expires in March, so we issue it first — we follow FEFO.",
+  "Este lote vence em março, então ele sai primeiro — seguimos o FEFO."],
+ ["Consumption of antimalarials is increasing, so I adjusted the FMC before increasing the order, and I checked whether it was a data error or a real outbreak.",
+  "O consumo de antimaláricos está subindo, então ajustei o FMC antes de aumentar o pedido e verifiquei se era erro de lançamento ou surto real."],
+ ["At closing, the physical inventory showed a deviation of forty vials. We investigated before recording it.",
+  "No fechamento, o inventário físico mostrou um desvio de quarenta frascos. Investigamos antes de registrar."],
+ ["Expired stock is kept in quarantine and recorded as a loss, never as consumption.",
+  "Estoque vencido fica em quarentena e é registrado como perda, nunca como consumo."],
+ ["This item is below the warning level, so it is on the order form; that one is sleeping stock, so we propose a transfer instead of ordering more.",
+  "Este item está abaixo do nível de alerta, então entrou no pedido; aquele é estoque parado, então propomos transferência em vez de pedir mais."]
+];
+function renderStatic(){
+  $("glossary").innerHTML=GLOSSARY.map(function(g){
+    return "<div><b>"+g[0]+"</b><span>"+g[1]+"</span></div>"}).join("");
+  $("phrases").innerHTML=PHRASES.map(function(p){
+    return '<div class="phrase"><div class="en-t">“'+p[0]+'”</div><div class="pt-t">'+p[1]+"</div></div>"}).join("");
+}
+
+/* ================= ações ================= */
+function renderAll(){
+  seedLedger();
+  renderChrome();renderList();renderLog();renderClosing();renderOrder();renderReports();
+  fillItemSelect();preview();applyRole();
+  $("btnUndo").disabled=!undoStack.length||role<1;
+}
+Array.prototype.forEach.call(document.querySelectorAll(".menubar button"),function(btn){
+  btn.addEventListener("click",function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".menubar button"),function(b){
+      b.setAttribute("aria-selected",b===btn?"true":"false")});
+    Array.prototype.forEach.call(document.querySelectorAll(".panel"),function(p){
+      p.classList.toggle("active",p.id==="panel-"+btn.getAttribute("data-tab"))});
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+Array.prototype.forEach.call(document.querySelectorAll("#filters button"),function(btn){
+  btn.addEventListener("click",function(){
+    filter=btn.getAttribute("data-filter");
+    Array.prototype.forEach.call(document.querySelectorAll("#filters button"),function(b){
+      b.setAttribute("aria-pressed",b===btn?"true":"false")});
+    renderList();
+  });
+});
+$("search").addEventListener("input",renderList);
+$("roleSelect").addEventListener("change",function(){
+  role=+$("roleSelect").value;renderAll();
+  toast(role===2?"Pharmacy Supervisor: acesso total, incluindo fechamento e pedido."
+    :role===1?"Pharmacy Storekeeper: movimentos e inventário; fechamento e pedido bloqueados."
+    :"Medical Coordinator: somente leitura — é assim que a coordenação acompanha sem alterar o estoque.");
+});
+$("fType").addEventListener("change",function(){fillPlaces();fillLossLots();preview()});
+["fItem","fQty","fLot","fExpiry","fLotLoss","fPlace"].forEach(function(id){
+  $(id).addEventListener("input",function(){if(id==="fItem")fillLossLots();preview()});
+  $(id).addEventListener("change",function(){if(id==="fItem")fillLossLots();preview()});
+});
+$("btnMove").addEventListener("click",applyMove);
+$("btnUndo").addEventListener("click",function(){
+  if(!undoStack.length)return;
+  state=JSON.parse(undoStack.pop());renderAll();toast("Último lançamento desfeito.");
+});
+$("btnReset").addEventListener("click",function(){
+  state=initialState();undoStack=[];openItem=null;
+  $("fDate").value="2027-01-15";
+  renderAll();toast("Cenário reiniciado — janeiro de 2027, estoque como no início.");
+});
+$("btnClose").addEventListener("click",closeMonth);
+$("btnCountOk").addEventListener("click",function(){
+  state.physical={};renderClosing();renderReports();applyRole();
+  toast("Contagem igualada ao teórico em todos os itens.");
+});
+[["pOF","of"],["pLT","lt"],["pSS","ss"]].forEach(function(pair){
+  $(pair[0]).addEventListener("input",function(){
+    params[pair[1]]=parseFloat($(pair[0]).value);
+    renderChrome();renderList();renderOrder();renderReports();
+  });
+});
+$("onlyOrder").addEventListener("change",renderOrder);
+$("btnQuizReset").addEventListener("click",function(){
+  quizState=QUIZ.map(function(){return null});renderQuiz();
+});
+function copyText(text,msg){
+  function done(){toast(msg)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done()}catch(e){toast("Não consegui copiar automaticamente.")}
+    document.body.removeChild(ta);
+  }
+}
+function downloadCsv(name,rows){
+  var blob=new Blob(["\ufeff"+rows.map(function(r){return r.join(";")}).join("\n")],
+    {type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+$("btnCopyEn").addEventListener("click",function(){copyText(reportText("en"),"Monthly summary copied — boa sessão de inglês.")});
+$("btnCopyPt").addEventListener("click",function(){copyText(reportText("pt"),"Resumo em português copiado.")});
+$("btnCopyOrder").addEventListener("click",function(){copyText(orderText(),"Order form copiado.")});
+$("btnCsv").addEventListener("click",function(){
+  var rows=[["code","designation","unit","A_opening","earliest_expiry","B_msf_supplier","C_local_purchase",
+    "D_others","E_total_receipt","F_consumption","G_donation_transfer","H_expired_damaged","I_total_outs",
+    "J_theoretical","K_physical","L_deviation","M_months_of_stock","N_amc","fmc","qty_ordered"]];
+  state.items.forEach(function(it){var s=sess(it.code);
+    rows.push([it.code,'"'+it.name+'"',it.unit,opening(it),earliestExpiry(it)||"",s.rIntl,s.rLocal,s.rOther,
+      receipts(s),s.cons,s.trans,s.loss,outs(s),theoretical(it),physicalOf(it),deviation(it),
+      mos(it).toFixed(2),Math.round(amc(it)),it.fmc,qtyOrdered(it)]);});
+  downloadCsv("monthly-record-"+state.period.y+"-"+pad(state.period.m)+"-training.csv",rows);
+  toast("Monthly record (CSV) baixado.");
+});
+$("btnOrderCsv").addEventListener("click",function(){
+  var rows=[["code","designation","unit","amc","fmc","stock","months_of_stock","on_order",
+    "suggested","qty_ordered","unit_price_eur_fictitious","line_total_eur"]];
+  state.items.forEach(function(it){
+    rows.push([it.code,'"'+it.name+'"',it.unit,Math.round(amc(it)),it.fmc,usable(it),
+      mos(it).toFixed(2),it.onOrder,suggested(it),qtyOrdered(it),it.price.toFixed(2),
+      (qtyOrdered(it)*it.price).toFixed(2)]);});
+  downloadCsv("order-form-"+state.period.y+"-"+pad(state.period.m)+"-training.csv",rows);
+  toast("Order form (CSV) baixado.");
+});
+
+/* ================= início ================= */
+fillPlaces();renderStatic();renderQuiz();renderAll();
+</script>
+</body>
+</html>
