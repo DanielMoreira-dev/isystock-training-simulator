@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>Isystock — simulador de treino estilo MSF</title>
+<title>Isystock — simulador de treinamento estilo MSF</title>
 <style>
 :root{
   --bg:#d8dee3; --win:#eef1f3; --surface:#ffffff; --surface2:#f2f5f7; --head:#dbe4ea;
@@ -266,7 +266,7 @@ input.cell:disabled{opacity:.55}
 
   <header class="titlebar">
     <div class="app">Isystock — training replica
-      <small>Medical stock management · gestão de estoque médico · réplica de treino, não é o software oficial do MSF</small>
+      <small>Medical stock management · gestão de estoque médico · réplica para treinamento — não é o software oficial do MSF</small>
     </div>
     <span class="tag">Fictitious data · dados fictícios</span>
   </header>
@@ -293,9 +293,9 @@ input.cell:disabled{opacity:.55}
   </section>
 
   <nav class="menubar" role="tablist" aria-label="Isystock modules">
-    <button role="tab" aria-selected="true" data-tab="manual">Manual<small>começa aqui · passo a passo</small></button>
+    <button role="tab" aria-selected="true" data-tab="manual">Manual<small>comece aqui · passo a passo</small></button>
     <button role="tab" aria-selected="false" data-tab="list">Standard List<small>lista padrão (MSL)</small></button>
-    <button role="tab" aria-selected="false" data-tab="movements">Movements<small>movimentos</small></button>
+    <button role="tab" aria-selected="false" data-tab="movements">Movements<small>movimentações</small></button>
     <button role="tab" aria-selected="false" data-tab="closing">Closing<small>fechamento mensal</small></button>
     <button role="tab" aria-selected="false" data-tab="order">FMC &amp; Order Form<small>previsão e pedido</small></button>
     <button role="tab" aria-selected="false" data-tab="reports">Reports<small>relatórios</small></button>
@@ -305,8 +305,8 @@ input.cell:disabled{opacity:.55}
   <!-- MANUAL -->
   <section class="panel active" id="panel-manual" role="tabpanel">
     <div class="card">
-      <h2>Manual de uso — começa aqui</h2>
-      <p class="sub">Tu não precisa decorar nada antes de mexer. Segue a rota abaixo <b>na ordem</b>: cada passo tem o caminho exato de cliques, um exemplo com números reais deste cenário e o resultado que tu deve ver na tela. Os botões <b>“Ir para…”</b> te levam direto à aba certa, e os botões <b>“Preencher pra mim”</b> deixam o formulário pronto — tu só confere a prévia e grava. Nada aqui é definitivo: <b>Undo last</b> desfaz o último lançamento e <b>Reset scenario</b> (na aba Movements) volta tudo a janeiro/2027. Recarregar a página também reinicia o cenário.</p>
+      <h2>Manual de uso — comece aqui</h2>
+      <p class="sub">Você não precisa decorar nada antes de começar. Siga o roteiro abaixo <b>na ordem</b>: cada passo mostra o caminho exato de cliques, um exemplo com os números deste cenário e o resultado que você deve ver na tela. Os botões <b>“Ir para…”</b> levam você direto para a aba certa, e os botões <b>“Preencher pra mim”</b> deixam o formulário pronto — você só confere a prévia e salva. Nada aqui é definitivo: <b>Undo last</b> desfaz o último lançamento e <b>Reset scenario</b> (na aba Movements) volta tudo para janeiro/2027. Recarregar a página também reinicia o cenário.</p>
       <ol class="route" id="manualRoute">
         <li data-route="1"><span class="n">1</span><span class="route-t"><b>Ler o estoque</b> — alertas, lista padrão e stock card (Standard List)</span></li>
         <li data-route="2"><span class="n">2</span><span class="route-t"><b>Registrar uma saída</b> em FEFO para uma unidade consumidora (Movements)</span></li>
@@ -319,15 +319,15 @@ input.cell:disabled{opacity:.55}
       <div class="manual-progress">
         <span class="count" id="manualCount">0 / 7 passos</span>
         <div class="bar" role="progressbar" aria-label="Progresso do manual" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" id="manualBarWrap"><i id="manualBar"></i></div>
-        <span class="hint">Marca cada passo como feito no fim do cartão dele. O progresso vale só nesta sessão.</span>
+        <span class="hint">Marque cada passo como feito no final do bloco correspondente. O progresso vale apenas para esta sessão.</span>
       </div>
       <h3 style="margin:18px 0 4px;font-size:.98rem">A ordem real de um mês na farmácia central</h3>
-      <p class="sub" style="margin-bottom:0">É essa rotina que o simulador reproduz — quando tu entender o ciclo, cada aba vira óbvia:</p>
+      <p class="sub" style="margin-bottom:0">É essa rotina que o simulador reproduz. Quando você entender o ciclo, cada aba fica óbvia:</p>
       <div class="timeline">
-        <div><b>Durante o mês</b>Entradas e saídas são lançadas movimento a movimento, conferidas contra o stock card físico.</div>
-        <div><b>Fim do mês</b>Inventário físico sem movimento durante a contagem; desvio é investigado.</div>
+        <div><b>Durante o mês</b>Entradas e saídas são registradas movimentação por movimentação e conferidas com a ficha de estoque física (stock card).</div>
+        <div><b>Fim do mês</b>Contagem física do inventário, sem nenhuma movimentação durante a contagem; qualquer desvio é investigado.</div>
         <div><b>Fechamento</b>O consumo do mês entra no AMC e o período seguinte abre.</div>
-        <div><b>Relatório</b>Resumo mensal sobe para a coordenação, com análise de ruptura, excesso e validade.</div>
+        <div><b>Relatório</b>O resumo mensal é enviado para a coordenação, com a análise de ruptura, excesso e validade.</div>
         <div><b>Pedido</b>Order form pelo FMC → MedCo valida → HQ valida → centro de compras envia.</div>
       </div>
     </div>
@@ -338,30 +338,30 @@ input.cell:disabled{opacity:.55}
         <p class="sub">De cima para baixo, sempre visível:</p>
         <table class="mtable">
           <tr><th>Zona</th><th>Para que serve</th></tr>
-          <tr><td><b>Barra azul do topo</b></td><td>Projeto, estoque (Central Pharmacy) e período aberto. À direita, <b>User rights</b>: troca teu perfil (ver quadro ao lado).</td></tr>
-          <tr><td><b>Faixa de alertas</b></td><td>Os 5 números que tu olha primeiro: risco de ruptura, abaixo do alerta, lotes vencendo em até 6 meses, vencidos em quarentena e excesso/parado. Atualiza a cada lançamento.</td></tr>
+          <tr><td><b>Barra azul do topo</b></td><td>Projeto, estoque (Central Pharmacy) e período aberto. À direita fica <b>User rights</b>, onde você troca o seu perfil (veja a tabela ao lado).</td></tr>
+          <tr><td><b>Barra de alertas</b></td><td>Os 5 números que você olha primeiro: risco de ruptura, abaixo do nível de alerta, lotes vencendo em até 6 meses, vencidos em quarentena e excesso/estoque parado. Eles são atualizados a cada lançamento.</td></tr>
           <tr><td><b>Abas</b></td><td>Os módulos: Manual, Standard List, Movements, Closing, FMC &amp; Order Form, Reports e Practice.</td></tr>
-          <tr><td><b>Barra de status (rodapé)</b></td><td>Período, teu perfil, nº de itens e nº de movimentos do período. Se algo “não gravou”, confere aqui.</td></tr>
+          <tr><td><b>Barra de status (rodapé)</b></td><td>Período, seu perfil, número de itens e número de movimentações do período. Se algo “não salvou”, confira aqui.</td></tr>
         </table>
       </div>
       <div class="card">
         <h2>Perfis — por que um botão pode estar cinza</h2>
-        <p class="sub">Troca em <b>User rights</b>, no topo à direita. Botão cinza quase sempre é perfil, não erro:</p>
+        <p class="sub">Você troca o perfil em <b>User rights</b>, no topo, à direita. Botão cinza quase sempre é questão de permissão do perfil, não erro:</p>
         <table class="mtable">
           <tr><th>Perfil</th><th>Pode</th><th>Não pode</th></tr>
-          <tr><td><b>Pharmacy Supervisor</b></td><td>Tudo: movimentos, inventário, fechamento, FMC e pedido.</td><td>—</td></tr>
-          <tr><td><b>Pharmacy Storekeeper</b></td><td>Lançar movimentos e contar o inventário.</td><td>Fechar o mês; editar FMC, on order e quantidade do pedido.</td></tr>
-          <tr><td><b>Medical Coordinator</b></td><td>Só ler — é assim que a coordenação acompanha.</td><td>Qualquer lançamento.</td></tr>
+          <tr><td><b>Pharmacy Supervisor</b></td><td>Tudo: movimentações, inventário, fechamento, FMC e pedido.</td><td>—</td></tr>
+          <tr><td><b>Pharmacy Storekeeper</b></td><td>Registrar movimentações e fazer a contagem do inventário.</td><td>Fechar o mês; editar FMC, on order e quantidade do pedido.</td></tr>
+          <tr><td><b>Medical Coordinator</b></td><td>Somente leitura — é assim que a coordenação acompanha.</td><td>Qualquer lançamento.</td></tr>
         </table>
-        <p class="hint" style="margin-top:10px">Treina a maior parte do tempo como <b>Supervisor</b>. Depois troca de perfil uma vez para sentir o que cada função enxerga — isso cai em entrevista.</p>
+        <p class="hint" style="margin-top:10px">Treine a maior parte do tempo como <b>Supervisor</b>. Depois, troque de perfil uma vez para perceber o que cada função enxerga — isso pode cair na entrevista.</p>
       </div>
     </div>
 
     <div class="card">
-      <h2>As 4 colunas que tu precisa ler sem pensar</h2>
+      <h2>As 4 colunas que você precisa dominar</h2>
       <table class="mtable">
         <tr><th>Coluna</th><th>Leitura</th><th>Exemplo neste cenário</th></tr>
-        <tr><td><b>Stock on hand</b></td><td>Saldo <b>utilizável</b>, em unidades (comprimidos, frascos, ampolas — nunca caixas). Vencido em quarentena aparece separado, em vermelho.</td><td>Amoxicilina: <b>9.000 caps</b>. Ceftriaxona: 1.260 utilizáveis + 40 vencidos.</td></tr>
+        <tr><td><b>Stock on hand</b></td><td>Saldo <b>utilizável</b>, em unidades (comprimidos, frascos, ampolas — nunca caixas). Vencido em quarentena aparece separado, em vermelho.</td><td>Amoxicilina: <b>9.000 cápsulas</b>. Ceftriaxona: 1.260 utilizáveis + 40 vencidos.</td></tr>
         <tr><td><b>AMC</b></td><td>Consumo médio mensal dos últimos 3 meses fechados. É o <b>passado</b> — só consumo, perda não entra.</td><td>Antimalárico: (700+900+1.100)÷3 = <b>900/mês</b>.</td></tr>
         <tr><td><b>FMC</b></td><td>Consumo mensal <b>previsto</b>: o AMC ajustado por estação, surto, protocolo. É o número que dimensiona o pedido.</td><td>Antimalárico com chuva chegando: FMC <b>1.200/mês</b>.</td></tr>
         <tr><td><b>Months of stock</b></td><td>Saldo utilizável ÷ FMC. O termômetro: <b>&lt; 1 mês</b> = risco de ruptura; abaixo do nível de alerta (lead time + segurança, aqui 3 meses) = preocupação; muito acima da meta (6 meses) = excesso.</td><td>Artesunato: 45 ÷ 90 = <b>0,5 mês</b> → STOCK-OUT RISK. Atenolol: 24 meses → SLEEPING STOCK.</td></tr>
@@ -372,15 +372,15 @@ input.cell:disabled{opacity:.55}
       <div class="step-num">1</div>
       <div class="step-body">
         <h2>Ler o estoque — alertas, lista e stock card</h2>
-        <span class="clickpath">Aba <b>Standard List</b> → filtros no topo → clica numa linha</span>
+        <span class="clickpath">Aba <b>Standard List</b> → filtros no topo → clique em uma linha</span>
         <ol>
-          <li>Olha a <b>faixa de alertas</b> acima das abas. No cenário inicial há 1 item em risco de ruptura e 1 lote vencido em quarentena — acha os dois.</li>
-          <li>Clica no filtro <b>Stock-out risk</b>: sobra o artesunato (45 frascos, 0,5 mês). Volta em <b>All</b> e testa <b>Pre-expiry</b> e <b>Cold chain 2–8 °C</b>. A busca aceita nome ou código (ex.: <span class="mono">CEFT</span>).</li>
-          <li>Clica na linha da <b>amoxicilina (AMOX500)</b> para abrir o <b>stock card</b>: lotes A2409 (vence mar/2027) e A2412 (set/2027), com a marca <b>“issued first (FEFO)”</b> no que vence antes. É esse cartão que, no papel, continua obrigatório mesmo com o sistema.</li>
-          <li>Repara na organização da lista: por via de administração, ordem alfabética, nome genérico (INN) — igual à prateleira.</li>
+          <li>Olhe a <b>barra de alertas</b> acima das abas. No cenário inicial há 1 item em risco de ruptura e 1 lote vencido em quarentena — encontre os dois.</li>
+          <li>Clique no filtro <b>Stock-out risk</b>: sobra o artesunato (45 frascos, 0,5 mês). Volte para <b>All</b> e teste <b>Pre-expiry</b> e <b>Cold chain 2–8 °C</b>. A busca aceita nome ou código (ex.: <span class="mono">CEFT</span>).</li>
+          <li>Clique na linha da <b>amoxicilina (AMOX500)</b> para abrir o <b>stock card</b> (a ficha de estoque): lotes A2409 (vence em mar/2027) e A2412 (set/2027), com a indicação <b>“issued first (FEFO)”</b> no lote que vence antes. É essa ficha que, no papel, continua obrigatória mesmo com o sistema.</li>
+          <li>Observe a organização da lista: por via de administração, em ordem alfabética e pelo nome genérico (INN) — igual à prateleira.</li>
         </ol>
-        <div class="expect"><b>Resultado esperado ·</b> tu sabe dizer, sem abrir nada, qual item quebra primeiro, qual lote sai primeiro de cada item e quantos meses cada saldo dura.</div>
-        <div class="pitfall"><b>Erro comum ·</b> confundir AMC com FMC. AMC é média do que já foi consumido; FMC é a previsão que manda no pedido. Na dúvida, volta ao quadro das 4 colunas.</div>
+        <div class="expect"><b>Resultado esperado ·</b> você sabe dizer, sem abrir nada, qual item vai faltar primeiro, qual lote sai primeiro de cada item e quantos meses cada saldo dura.</div>
+        <div class="pitfall"><b>Erro comum ·</b> confundir AMC com FMC. AMC é média do que já foi consumido; FMC é a previsão que manda no pedido. Na dúvida, volte para a tabela das 4 colunas.</div>
         <div class="btn-row">
           <button class="btn" data-goto="list">Ir para Standard List</button>
           <button class="btn secondary" data-done="1">Marcar passo como feito</button>
@@ -394,13 +394,13 @@ input.cell:disabled{opacity:.55}
         <h2>Registrar uma saída — issue em FEFO</h2>
         <span class="clickpath">Aba <b>Movements</b> → <b>Record a movement</b> → <b>Record movement</b></span>
         <ol>
-          <li>Em <b>Movement type</b>, deixa <b>Issue to end-user unit (consumption)</b> — saída para quem consome: maternidade, emergência, farmácia do hospital…</li>
+          <li>Em <b>Movement type</b>, deixe <b>Issue to end-user unit (consumption)</b> — a saída para o setor que consome: maternidade, emergência, farmácia do hospital…</li>
           <li>Item <b>AMOX500</b>, quantidade <b>500</b> (unidades! cápsulas, não caixas), destino <b>Hospital pharmacy (end-user)</b> e documento <b>ODF-2027-014</b>. O botão abaixo já preenche tudo.</li>
-          <li><b>Antes de gravar, lê a caixa azul de prévia</b>: ela mostra de qual lote sai (FEFO) e o saldo depois. Se a prévia ficar vermelha, o lançamento não passa — ela diz o porquê.</li>
-          <li>Clica em <b>Record movement</b>. O lançamento aparece em <b>Session movements</b>, logo abaixo, e a faixa de alertas recalcula.</li>
+          <li><b>Antes de salvar, leia a caixa azul de prévia</b>: ela mostra de qual lote a saída será feita (FEFO) e qual será o saldo depois. Se a prévia ficar vermelha, o lançamento não é aceito — e ela explica o motivo.</li>
+          <li>Clique em <b>Record movement</b>. O lançamento aparece em <b>Session movements</b>, logo abaixo, e a barra de alertas é recalculada.</li>
         </ol>
-        <div class="expect"><b>Resultado esperado ·</b> saem 500 cápsulas do lote <b>A2409</b> (1.800 → 1.300), o saldo da amoxicilina cai para <b>8.500 caps (3,5 meses)</b> e o stock card ganha uma linha OUT com destino e documento.</div>
-        <div class="pitfall"><b>Erro comum ·</b> lançar em caixas (“10 caixas”) em vez de unidades (“10.000 comprimidos”). A embalagem muda de fornecedor para fornecedor; a unidade de distribuição, não. Outro clássico: gravar sem ler a prévia.</div>
+        <div class="expect"><b>Resultado esperado ·</b> saem 500 cápsulas do lote <b>A2409</b> (1.800 → 1.300), o saldo da amoxicilina cai para <b>8.500 cápsulas (3,5 meses)</b> e o stock card ganha uma linha OUT com destino e documento.</div>
+        <div class="pitfall"><b>Erro comum ·</b> lançar em caixas (“10 caixas”) em vez de unidades (“10.000 comprimidos”). A embalagem muda de fornecedor para fornecedor; a unidade de distribuição, não. Outro erro clássico: salvar sem ler a prévia.</div>
         <div class="btn-row">
           <button class="btn red" data-preset="issue">Preencher pra mim: saída de 500 amoxicilina</button>
           <button class="btn secondary" data-goto="movements">Ir para Movements</button>
@@ -415,13 +415,13 @@ input.cell:disabled{opacity:.55}
         <h2>Registrar uma entrada — receipt com lote e validade</h2>
         <span class="clickpath">Aba <b>Movements</b> → <b>Movement type</b> = Receipt… → lote + validade → <b>Record movement</b></span>
         <ol>
-          <li>Troca o tipo para <b>Receipt — international order (MSF supplier)</b>. Repara: aparecem os campos <b>Batch / lot number</b> e <b>Expiry date</b> — sem eles, entrada não grava. É a rastreabilidade.</li>
+          <li>Troque o tipo para <b>Receipt — international order (MSF supplier)</b>. Observe: aparecem os campos <b>Batch / lot number</b> e <b>Expiry date</b> — sem eles, a entrada não é salva. É a rastreabilidade.</li>
           <li>Exemplo do botão abaixo: <b>100 frascos de artesunato</b> (o item em risco de ruptura do passo 1), lote <b>AS27</b>, validade <b>jun/2028</b>, origem centro de compras, documento <b>WB-2027-001</b> (waybill).</li>
-          <li>Lê a prévia: saldo novo e meses de cobertura. Se a validade fosse menor que 6 meses, a prévia avisaria <b>short expiry</b> — na vida real, confere packing list e waybill antes de integrar ao estoque, e avisa a coordenação.</li>
-          <li>Grava com <b>Record movement</b> e volta à Standard List para ver o artesunato sair do vermelho.</li>
+          <li>Leia a prévia: saldo novo e meses de cobertura. Se a validade fosse menor que 6 meses, a prévia avisaria <b>short expiry</b> — na vida real, confira o romaneio (packing list) e o conhecimento de transporte (waybill) antes de dar entrada no estoque, e avise a coordenação.</li>
+          <li>Salve com <b>Record movement</b> e volte para a Standard List para ver o artesunato sair do vermelho.</li>
         </ol>
         <div class="expect"><b>Resultado esperado ·</b> artesunato vai de 45 para <b>145 frascos (1,6 mês)</b> — sai do STOCK-OUT RISK, mas continua abaixo do nível de alerta. Entrada resolve o imediato; quem resolve o ciclo é o pedido (passo 5).</div>
-        <div class="pitfall"><b>Erro comum ·</b> esquecer que <b>local purchase</b> e <b>donation/transfer in</b> são tipos diferentes de entrada — cada um cai numa coluna própria do relatório mensal (B, C e D). Tipo errado hoje = relatório errado no fechamento.</div>
+        <div class="pitfall"><b>Erro comum ·</b> esquecer que <b>local purchase</b> e <b>donation/transfer in</b> são tipos diferentes de entrada — cada tipo cai em uma coluna própria do relatório mensal (B, C e D). Tipo errado hoje = relatório errado no fechamento.</div>
         <div class="btn-row">
           <button class="btn red" data-preset="receipt">Preencher pra mim: entrada de 100 artesunato</button>
           <button class="btn secondary" data-done="3">Marcar passo como feito</button>
@@ -437,10 +437,10 @@ input.cell:disabled{opacity:.55}
         <ol>
           <li>Há <b>40 frascos de ceftriaxona do lote C309 vencidos em dez/2026</b> em quarentena — fora do saldo utilizável, mas ainda “no estoque” até a baixa.</li>
           <li>Tipo <b>Expired / damaged / loss</b>, item <b>CEFT1G</b>, lote <b>C309</b>, quantidade <b>40</b>, motivo <b>Expired</b>. O botão abaixo preenche.</li>
-          <li>Grava. O alerta “expired in quarantine” zera e a checklist de fechamento destrava esse item.</li>
+          <li>Salve o lançamento. O alerta “expired in quarantine” zera e esse item da checklist de fechamento fica concluído.</li>
         </ol>
         <div class="expect"><b>Resultado esperado ·</b> quarentena vazia e, no relatório, os 40 frascos na coluna <b>H (expired/damaged)</b> — separados do consumo (coluna F). Perda nunca entra no AMC, senão o próximo pedido infla junto.</div>
-        <div class="pitfall"><b>Erro comum ·</b> deixar vencido misturado ao saldo “para decidir depois”. Vencido sai do utilizável na hora: quarentena física, registro de perda e investigação de por que sobrou.</div>
+        <div class="pitfall"><b>Erro comum ·</b> deixar vencido misturado ao saldo “para decidir depois”. Medicamento vencido sai do saldo utilizável na hora: quarentena física, registro da perda e investigação do motivo da sobra.</div>
         <div class="btn-row">
           <button class="btn red" data-preset="loss">Preencher pra mim: baixa dos 40 vencidos</button>
           <button class="btn secondary" data-done="4">Marcar passo como feito</button>
@@ -454,12 +454,12 @@ input.cell:disabled{opacity:.55}
         <h2>Montar o pedido — FMC &amp; order form</h2>
         <span class="clickpath">Aba <b>FMC &amp; Order Form</b> → sliders OF / LT / SS → tabela do pedido</span>
         <ol>
-          <li>Lê os três sliders: <b>order frequency</b> (de quanto em quanto tempo pede, 3 meses), <b>lead time</b> (pedido → entrega, 2 meses) e <b>safety stock</b> (colchão, 1 mês). Meta de cobertura = <b>6 meses de FMC</b>; nível de alerta = <b>3 meses</b>. Mexe num slider e vê a fórmula e os status mudarem.</li>
-          <li>Na tabela, cada linha é: <b>Suggested = FMC × 6 − saldo − on order</b>. Confere o paracetamol: 4.000×6 − 16.000 − 2.000 já pedidos = <b>6.000</b>.</li>
-          <li>Edita um <b>FMC</b> (só Supervisor consegue): sobe o do antimalárico e vê a sugestão recalcular. <b>Qty ordered</b> é editável — é onde tu ajusta a sugestão com julgamento (arredondar embalagem, segurar excesso). Marca <b>Show only items to order</b> para limpar a vista.</li>
-          <li>Fecha com <b>Copy order form (text)</b> ou o CSV. O fluxo de validação está logo acima da tabela: projeto prepara → MedCo valida → HQ valida → centro de compras envia após o green light.</li>
+          <li>Leia os três controles: <b>order frequency</b> (de quanto em quanto tempo se faz o pedido, 3 meses), <b>lead time</b> (prazo entre o pedido e a entrega, 2 meses) e <b>safety stock</b> (o colchão de segurança, 1 mês). Meta de cobertura = <b>6 meses de FMC</b>; nível de alerta = <b>3 meses</b>. Mexa em um controle e veja a fórmula e os status mudarem.</li>
+          <li>Na tabela, cada linha é: <b>Suggested = FMC × 6 − saldo − on order</b>. Confira o paracetamol: 4.000×6 − 16.000 − 2.000 já pedidos = <b>6.000</b>.</li>
+          <li>Edite um <b>FMC</b> (somente o Supervisor consegue): aumente o do antimalárico e veja a sugestão ser recalculada. <b>Qty ordered</b> é editável — é onde você ajusta a sugestão usando o seu critério (arredondar para a embalagem, segurar um excesso). Marque <b>Show only items to order</b> para filtrar a visualização.</li>
+          <li>Finalize usando <b>Copy order form (text)</b> ou o CSV. O fluxo de validação está logo acima da tabela: projeto prepara → MedCo valida → HQ valida → centro de compras envia após o green light.</li>
         </ol>
-        <div class="expect"><b>Resultado esperado ·</b> tu explica qualquer linha do pedido em uma frase: “meta de 6 meses pelo FMC, menos o que tenho, menos o que já vem a caminho”.</div>
+        <div class="expect"><b>Resultado esperado ·</b> você explica qualquer linha do pedido em uma frase: “meta de 6 meses pelo FMC, menos o que tenho, menos o que já vem a caminho”.</div>
         <div class="pitfall"><b>Erro comum ·</b> esquecer de descontar o <b>on order</b>. É o erro clássico que gera excesso — e excesso, meses depois, vira o lote vencido do passo 4.</div>
         <div class="btn-row">
           <button class="btn" data-goto="order">Ir para FMC &amp; Order Form</button>
@@ -475,11 +475,11 @@ input.cell:disabled{opacity:.55}
         <span class="clickpath">Aba <b>Reports</b> → tabela mensal → validade → análise</span>
         <ol>
           <li>A tabela é o mês inteiro por item: <b>A</b> saldo inicial, <b>B/C/D</b> entradas por origem, <b>E</b> total de entradas, <b>F</b> consumo, <b>G</b> transferência/doação, <b>H</b> vencido/danificado, <b>I</b> total de saídas, <b>J</b> teórico, <b>K</b> físico, <b>L</b> desvio, <b>M</b> meses de estoque, <b>N</b> AMC. As contas estão na legenda: <b>J = A + E − I</b>.</li>
-          <li>Confere teus lançamentos dos passos 2–4 nas colunas certas: 500 de amoxicilina em F, 100 de artesunato em B, 40 de ceftriaxona em H.</li>
-          <li>Desce para <b>List of medicines to expire within 6 months</b>: cada lote com o veredito “consumo cobre” ou “risco de sobra — priorizar uso/transferir”. Depois, <b>Stock analysis</b>: ruptura, excesso e consumo fora do padrão.</li>
-          <li>Usa <b>Copy monthly summary (English)</b> e lê em voz alta — é o relatório virando treino de entrevista.</li>
+          <li>Confira os seus lançamentos dos passos 2 a 4 nas colunas certas: 500 de amoxicilina em F, 100 de artesunato em B, 40 de ceftriaxona em H.</li>
+          <li>Role a página até <b>List of medicines to expire within 6 months</b>: cada lote traz a conclusão “o consumo cobre” ou “risco de sobra — priorizar o uso ou transferir”. Depois veja <b>Stock analysis</b>: ruptura, excesso e consumo fora do padrão.</li>
+          <li>Use <b>Copy monthly summary (English)</b> e leia em voz alta — é o relatório virando treinamento para a entrevista.</li>
         </ol>
-        <div class="expect"><b>Resultado esperado ·</b> tu conta a história do mês só olhando a tabela: o que entrou, o que consumiu, o que perdeu e o que preocupa.</div>
+        <div class="expect"><b>Resultado esperado ·</b> você conta a história do mês só de olhar a tabela: o que entrou, o que consumiu, o que perdeu e o que preocupa.</div>
         <div class="pitfall"><b>Erro comum ·</b> tratar o relatório como burocracia. Ele é a ferramenta de decisão: é dele que saem o pedido, a transferência do estoque parado e o alerta para a coordenação.</div>
         <div class="btn-row">
           <button class="btn" data-goto="reports">Ir para Reports</button>
@@ -494,13 +494,13 @@ input.cell:disabled{opacity:.55}
         <h2>Fechar o mês — e depois treinar</h2>
         <span class="clickpath">Aba <b>Closing</b> → checklist → <b>Physical inventory</b> → <b>Close month</b></span>
         <ol>
-          <li>Lê a <b>checklist de fechamento</b>: movimentos lançados, quarentena resolvida (passo 4), inventário conferido. Ela se atualiza sozinha conforme tu trabalha.</li>
-          <li>Na tabela de inventário, muda a contagem física de um item (ex.: tira 20 da ceftriaxona) e vê o <b>deviation</b> aparecer como SHORTAGE. Na vida real: investiga lançamento faltando, saída não registrada, lote trocado — só depois registra. Aqui, <b>Count = theoretical (all)</b> desfaz a simulação.</li>
-          <li>Como <b>Supervisor</b>, clica em <b>Close month &amp; open next period</b>: o consumo do mês entra no AMC, fevereiro abre e os contadores zeram.</li>
+          <li>Leia a <b>checklist de fechamento</b>: movimentações registradas, quarentena resolvida (passo 4) e inventário conferido. Ela é atualizada automaticamente conforme você trabalha.</li>
+          <li>Na tabela de inventário, altere a contagem física de um item (por exemplo, retire 20 da ceftriaxona) e veja o <b>deviation</b> aparecer como SHORTAGE. Na vida real, investigue primeiro: lançamento faltando, saída não registrada, lote trocado — só depois registre. Aqui, <b>Count = theoretical (all)</b> desfaz a simulação.</li>
+          <li>Como <b>Supervisor</b>, clique em <b>Close month &amp; open next period</b>: o consumo do mês entra no AMC, fevereiro abre e os contadores zeram.</li>
           <li>Por fim, aba <b>Practice</b>: 6 situações de campo com explicação, vocabulário e frases de entrevista para ler em voz alta.</li>
         </ol>
         <div class="expect"><b>Resultado esperado ·</b> período novo aberto, AMC recalculado e a sensação de ciclo completo: ler → movimentar → pedir → relatar → fechar.</div>
-        <div class="pitfall"><b>Atenção no treino ·</b> aqui, o “consumo do mês” é só o que tu lançou na sessão. Se fechar depois de uma única saída de 500 cápsulas, o AMC da amoxicilina despenca — na missão real, o mês inteiro de movimentos já está lançado. Fechou sem querer? <b>Undo last</b> na aba Movements desfaz, ou <b>Reset scenario</b> recomeça.</div>
+        <div class="pitfall"><b>Atenção no treinamento ·</b> aqui, o “consumo do mês” é só o que você registrou nesta sessão. Se você fechar depois de uma única saída de 500 cápsulas, o AMC da amoxicilina despenca — na missão real, o mês inteiro de movimentações já está registrado. Fechou sem querer? <b>Undo last</b> na aba Movements desfaz, ou <b>Reset scenario</b> recomeça.</div>
         <div class="btn-row">
           <button class="btn" data-goto="closing">Ir para Closing</button>
           <button class="btn secondary" data-goto="practice">Ir para Practice</button>
@@ -510,24 +510,24 @@ input.cell:disabled{opacity:.55}
     </div>
 
     <div class="card">
-      <h2>Se travar, confere nesta ordem</h2>
+      <h2>Se você travar, confira nesta ordem</h2>
       <table class="mtable">
-        <tr><th>Sintoma</th><th>Causa provável</th><th>O que fazer</th></tr>
-        <tr><td>Botão cinza, não clica</td><td>Teu perfil não tem esse direito.</td><td>Troca <b>User rights</b> para Pharmacy Supervisor (topo, à direita).</td></tr>
-        <tr><td>Prévia vermelha no movimento</td><td>Saldo utilizável insuficiente ou quantidade maior que o lote.</td><td>Lê a mensagem: ela diz quanto falta. Reduz a quantidade ou registra a entrada que chegou.</td></tr>
-        <tr><td>Entrada não grava</td><td>Falta lote ou validade.</td><td>Preenche <b>Batch / lot number</b> e <b>Expiry date</b> — são obrigatórios.</td></tr>
-        <tr><td>Item “sumiu” da lista</td><td>Filtro ou busca ativos.</td><td>Clica em <b>All</b> e limpa a busca.</td></tr>
-        <tr><td>Lancei errado</td><td>—</td><td><b>Undo last</b> desfaz o último lançamento; <b>Reset scenario</b> volta ao início. Os dois estão na aba Movements.</td></tr>
-        <tr><td>AMC despencou após fechar</td><td>Fechou com poucos movimentos lançados na sessão.</td><td>Normal no treino (ver passo 7). Desfaz com Undo last ou reinicia o cenário.</td></tr>
+        <tr><th>Problema</th><th>Causa provável</th><th>O que fazer</th></tr>
+        <tr><td>Botão cinza, não responde ao clique</td><td>O seu perfil não tem permissão para isso.</td><td>Troque <b>User rights</b> para Pharmacy Supervisor (topo, à direita).</td></tr>
+        <tr><td>Prévia vermelha na movimentação</td><td>Saldo utilizável insuficiente ou quantidade maior que o lote.</td><td>Leia a mensagem: ela diz quanto falta. Reduza a quantidade ou registre a entrada que chegou.</td></tr>
+        <tr><td>A entrada não salva</td><td>Falta o lote ou a validade.</td><td>Preencha <b>Batch / lot number</b> e <b>Expiry date</b> — os dois são obrigatórios.</td></tr>
+        <tr><td>Item “sumiu” da lista</td><td>Filtro ou busca ativos.</td><td>Clique em <b>All</b> e limpe a busca.</td></tr>
+        <tr><td>Lancei errado</td><td>—</td><td><b>Undo last</b> desfaz o último lançamento; <b>Reset scenario</b> volta para o início. Os dois ficam na aba Movements.</td></tr>
+        <tr><td>AMC despencou após fechar</td><td>Você fechou o mês com poucas movimentações registradas nesta sessão.</td><td>Isso é normal no treinamento (veja o passo 7). Desfaça com Undo last ou reinicie o cenário.</td></tr>
       </table>
-      <p class="hint" style="margin-top:10px">Rotina de treino sugerida: uma volta completa nesta rota (15–20 min), depois um cenário por vez explicando tua decisão em inglês em voz alta. O manual continua aqui — volta quando travar.</p>
+      <p class="hint" style="margin-top:10px">Rotina de treinamento sugerida: percorra o roteiro inteiro uma vez (15 a 20 min) e depois faça um cenário por vez, explicando a sua decisão em inglês, em voz alta. O manual continua aqui — volte quando travar.</p>
     </div>
   </section>
 
   <!-- STANDARD LIST -->
   <section class="panel" id="panel-list" role="tabpanel">
     <h2>Standard list — list stock</h2>
-    <p class="sub">A lista padrão do projeto (MSL), organizada como o MSF organiza a farmácia: por via de administração e em ordem alfabética, sempre pelo nome genérico (INN). Quantidades sempre em <b>unidades</b> — comprimidos, frascos, ampolas — nunca em caixas. Clica num item para abrir o <b>stock card</b> dele: lotes, validades e o livro de movimentos linha a linha.</p>
+    <p class="sub">A lista padrão do projeto (MSL), organizada como o MSF organiza a farmácia: por via de administração e em ordem alfabética, sempre pelo nome genérico (INN). Quantidades sempre em <b>unidades</b> — comprimidos, frascos, ampolas — nunca em caixas. Clique em um item para abrir o <b>stock card</b> dele (a ficha de estoque): lotes, validades e o histórico de movimentações, linha por linha.</p>
     <div class="toolbar">
       <input type="search" id="search" placeholder="Search INN or code… (ex.: amoxicillin, CEFT)" aria-label="Search item">
       <div class="chips" id="filters">
@@ -558,7 +558,7 @@ input.cell:disabled{opacity:.55}
   <section class="panel" id="panel-movements" role="tabpanel">
     <div class="card">
       <h2>Record a movement — movement associations</h2>
-      <p class="sub">Um movimento = uma linha no stock card, sempre associado a uma origem ou destino e a um documento (waybill, order/delivery form). Entrada exige lote e validade; saída para unidade consumidora (<i>end-user unit</i>) sai em <b>FEFO</b> — primeiro que vence, primeiro que sai.</p>
+      <p class="sub">Cada movimentação = uma linha na ficha de estoque (stock card), sempre vinculada a uma origem ou a um destino e a um documento (waybill, order/delivery form). A entrada exige lote e validade; a saída para o setor consumidor (<i>end-user unit</i>) segue o <b>FEFO</b> — primeiro que vence, primeiro que sai.</p>
       <div class="form-grid">
         <div class="field">
           <label for="fType">Movement type <span class="pt">tipo</span></label>
@@ -584,7 +584,7 @@ input.cell:disabled{opacity:.55}
           <input id="fQty" type="number" inputmode="numeric" min="1" step="1" value="500">
         </div>
         <div class="field">
-          <label for="fDate">Date <span class="pt">data do movimento</span></label>
+          <label for="fDate">Date <span class="pt">data da movimentação</span></label>
           <input id="fDate" type="date" value="2027-01-15">
         </div>
         <div class="field" id="wrapLotIn" hidden>
@@ -600,7 +600,7 @@ input.cell:disabled{opacity:.55}
           <select id="fLotLoss"></select>
         </div>
         <div class="field">
-          <label for="fPlace" id="fPlaceLabel">Destination <span class="pt">associação</span></label>
+          <label for="fPlace" id="fPlaceLabel">Destination <span class="pt">origem/destino</span></label>
           <select id="fPlace"></select>
         </div>
         <div class="field">
@@ -622,7 +622,7 @@ input.cell:disabled{opacity:.55}
     </div>
     <div class="card">
       <h2>Session movements</h2>
-      <p class="sub">Na rotina real, os movimentos da semana são lançados no Isystock e conferidos contra os stock cards físicos — o papel continua existindo mesmo com o sistema.</p>
+      <p class="sub">Na rotina real, as movimentações da semana são registradas no Isystock e conferidas com as fichas de estoque físicas — o papel continua existindo mesmo com o sistema.</p>
       <ul class="log" id="log"></ul>
       <div class="empty" id="logEmpty">No movement yet. First training suggestion: issue 500 amoxicillin capsules to the hospital pharmacy and check which batch FEFO picks.</div>
     </div>
@@ -632,12 +632,12 @@ input.cell:disabled{opacity:.55}
   <section class="panel" id="panel-closing" role="tabpanel">
     <div class="card">
       <h2>Monthly closing — <span id="closingTitle">January 2027</span></h2>
-      <p class="sub">Fechar o mês é: inventário físico sem movimento durante a contagem, comparar físico × teórico, esclarecer a diferença (<i>deviation</i>), e só então fechar. Ao fechar, o consumo do mês entra no cálculo do AMC e o período seguinte abre.</p>
+      <p class="sub">Fechar o mês é: fazer a contagem física do inventário sem nenhuma movimentação durante a contagem, comparar o físico com o teórico, esclarecer a diferença (<i>deviation</i>) e só então fechar. Ao fechar, o consumo do mês entra no cálculo do AMC e o período seguinte abre.</p>
       <ul class="checklist" id="closingChecklist"></ul>
     </div>
     <div class="card">
       <h2>Physical inventory</h2>
-      <p class="sub">Conta a prateleira e digita o físico. Pré-preenchido com o teórico — muda algum valor para treinar uma divergência e vê o desvio aparecer.</p>
+      <p class="sub">Conte os itens na prateleira e digite a quantidade física. Os campos já vêm preenchidos com o estoque teórico — altere algum valor para simular uma divergência e veja o desvio aparecer.</p>
       <div class="table-wrap">
         <table class="responsive" id="inventoryTable">
           <thead><tr><th>Item</th><th class="num">Theoretical stock</th>
@@ -650,7 +650,7 @@ input.cell:disabled{opacity:.55}
         <button class="btn secondary" id="btnCountOk" data-role-min="1">Count = theoretical (all)</button>
         <span class="hint" id="closingSummary"></span>
       </div>
-      <p class="hint" style="margin-top:10px">Diferença não é “ajuste automático” na vida real: primeiro se procura o erro de lançamento, a saída não registrada ou o lote trocado. Aqui, ao fechar, o desvio restante vira linha de inventário no stock card — como o registro que sobra depois da investigação.</p>
+      <p class="hint" style="margin-top:10px">Na vida real, diferença não é “ajuste automático”: primeiro procure o erro de lançamento, a saída não registrada ou o lote trocado. Aqui, ao fechar o mês, o desvio que restar vira uma linha de inventário na ficha de estoque — como o registro que sobra depois da investigação.</p>
     </div>
   </section>
 
@@ -658,7 +658,7 @@ input.cell:disabled{opacity:.55}
   <section class="panel" id="panel-order" role="tabpanel">
     <div class="card">
       <h2>FMC &amp; international order form</h2>
-      <p class="sub">O pedido nasce do <b>FMC</b> (consumo previsto), não só do passado. Ajusta o FMC de um item quando a realidade muda — o antimalárico subindo na estação chuvosa é o exemplo clássico — e a sugestão recalcula. Preços em euros são fictícios, só para treinar o valor do pedido.</p>
+      <p class="sub">O pedido nasce do <b>FMC</b> (consumo previsto), não só do passado. Ajuste o FMC de um item quando a realidade mudar — o antimalárico subindo na estação chuvosa é o exemplo clássico — e a sugestão é recalculada. Os preços em euros são fictícios, apenas para você treinar o cálculo do valor do pedido.</p>
       <div class="params">
         <div class="param">
           <label for="pOF">Order frequency (OF) <span class="pt">de quanto em quanto tempo pede</span></label>
@@ -710,7 +710,7 @@ input.cell:disabled{opacity:.55}
   <section class="panel" id="panel-reports" role="tabpanel">
     <div class="card">
       <h2>Monthly record of the stock pharmacy — <span id="reportTitle">January 2027</span></h2>
-      <p class="sub">O relatório mensal que sobe para a coordenação: entradas por origem, saídas por tipo, estoque teórico × físico e meses de cobertura, item a item.</p>
+      <p class="sub">O relatório mensal que é enviado para a coordenação: entradas por origem, saídas por tipo, estoque teórico × físico e meses de cobertura, item a item.</p>
       <div class="table-wrap">
         <table class="responsive" id="monthlyTable">
           <thead><tr>
@@ -734,7 +734,7 @@ input.cell:disabled{opacity:.55}
     </div>
     <div class="card">
       <h2>List of medicines to expire within 6 months</h2>
-      <p class="sub">A lista de vigilância de validade, em ordem FEFO. A pergunta de cada linha: o consumo até lá dá conta, ou precisa priorizar o uso / transferir para outro projeto?</p>
+      <p class="sub">A lista de vigilância de validade, em ordem FEFO. A pergunta de cada linha é: o consumo até o vencimento é suficiente, ou é preciso priorizar o uso / transferir para outro projeto?</p>
       <div id="expiryWatch"></div>
     </div>
     <div class="card">
@@ -748,7 +748,7 @@ input.cell:disabled{opacity:.55}
   <section class="panel" id="panel-practice" role="tabpanel">
     <div class="card">
       <h2>Practice — situações de campo</h2>
-      <p class="sub">Seis situações que caem na rotina — e na entrevista. Responde e lê a explicação.</p>
+      <p class="sub">Seis situações que aparecem na rotina — e na entrevista. Responda e leia a explicação.</p>
       <div class="scorebar">
         <span class="big" id="score">0 / 6</span>
         <span class="hint" id="scoreMsg">Nenhuma resposta ainda.</span>
@@ -758,12 +758,12 @@ input.cell:disabled{opacity:.55}
     </div>
     <div class="card">
       <h2>Vocabulary — o inglês do estoque médico</h2>
-      <p class="sub">Os termos que tu vai ler e falar toda semana numa missão.</p>
+      <p class="sub">Os termos que você vai ler e falar toda semana em uma missão.</p>
       <div class="glossary" id="glossary"></div>
     </div>
     <div class="card">
       <h2>Interview phrases</h2>
-      <p class="sub">Lê em voz alta trocando os números pelos do teu estoque atual.</p>
+      <p class="sub">Leia em voz alta, trocando os números pelos do seu estoque atual.</p>
       <div id="phrases"></div>
     </div>
   </section>
@@ -778,12 +778,12 @@ input.cell:disabled{opacity:.55}
 </div>
 
 <footer>
-  Réplica de treino construída a partir de descrições públicas: os módulos espelham os objetivos do curso interno de Isystock
+  Réplica para treinamento, construída a partir de descrições públicas: os módulos espelham os objetivos do curso interno de Isystock
   (user rights, standard list &amp; list stock, movement associations, closing, FMC, reports, order form) e as regras do
   <a href="https://medicalguidelines.msf.org/en/viewport/EssDr/english/organization-and-management-of-a-pharmacy-16688159.html" target="_blank" rel="noopener">guia médico do MSF sobre organização e gestão da farmácia</a>
   e da <a href="https://www.Msf.Org/pharmacist" target="_blank" rel="noopener">descrição oficial do cargo de farmacêutico</a>.
   O Isystock real é uma ferramenta interna, sem acesso ou telas públicas — a interface aqui é uma reconstrução para estudo,
-  todos os dados são fictícios e nada aqui é afiliado ou endossado pelo MSF.
+  todos os dados são fictícios e nada aqui tem afiliação ou endosso do MSF.
 </footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -794,10 +794,10 @@ input.cell:disabled{opacity:.55}
 var CLASSES=[
  ["oral","Oral drugs","medicamentos orais"],
  ["injectable","Injectable drugs","injetáveis"],
- ["infusion","Infusion fluids","soros / infusões"],
- ["cold","Vaccines, immunoglobulins & cold chain","vacinas e cadeia fria 2–8 °C"],
+ ["infusion","Infusion fluids","soluções para infusão"],
+ ["cold","Vaccines, immunoglobulins & cold chain","vacinas e rede de frio (2–8 °C)"],
  ["external","External use & antiseptics","uso externo e antissépticos"],
- ["supply","Medical supplies","materiais médicos"],
+ ["supply","Medical supplies","materiais médico-hospitalares"],
  ["food","Therapeutic food","alimento terapêutico"]
 ];
 function initialState(){
@@ -874,7 +874,7 @@ function periodLabel(){return MONTHS_EN[state.period.m-1]+" "+state.period.y}
 function periodLabelPt(){return MONTHS_PT[state.period.m-1]+"/"+state.period.y}
 function isExpired(b){var p=b.exp.split("-");return (+p[0]<state.period.y)||(+p[0]===state.period.y&&+p[1]<state.period.m)}
 function monthsToExpiry(b){var p=b.exp.split("-");return (+p[0]-state.period.y)*12+(+p[1]-state.period.m)+0.5}
-function expLabel(exp){var m=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+function expLabel(exp){var m=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
   var p=exp.split("-");return m[+p[1]-1]+"-"+p[0]}
 function sortedBatches(it){return it.batches.slice().sort(function(a,b){return a.exp<b.exp?-1:a.exp>b.exp?1:0})}
 function totalStock(it){return it.batches.reduce(function(s,b){return s+b.qty},0)}
@@ -947,8 +947,8 @@ function renderChrome(){
   $("statusMoves").textContent=state.log.length;
   var roleName=$("roleSelect").options[$("roleSelect").selectedIndex].text;
   $("statusRole").textContent=roleName;
-  $("roleHintMove").textContent=role===0?"Read-only profile: movements are disabled. Troca o perfil para lançar."
-    :role===1?"Storekeeper: lança movimentos e conta o inventário; fechamento e pedido são do supervisor.":"";
+  $("roleHintMove").textContent=role===0?"Read-only profile: movements are disabled. Troque o perfil para registrar movimentações."
+    :role===1?"Storekeeper: registra movimentações e faz a contagem do inventário; o fechamento e o pedido são do supervisor.":"";
 }
 function applyRole(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-role-min]"),function(el){
@@ -996,7 +996,7 @@ function stockCardHtml(it){
     "<th>Date</th><th>Movement · origin/destination · document</th><th class='num'>IN</th>"+
     "<th class='num'>OUT</th><th class='num'>STOCK</th><th>Remarks / signature</th></tr></thead>"+
     "<tbody>"+lines+"</tbody></table></div>"+
-    '<p class="hint" style="margin:9px 0 0">Um movimento = uma linha. O stock card físico continua obrigatório mesmo com o sistema — é ele que confere a prateleira quando falta energia ou rede.</p></div>';
+    '<p class="hint" style="margin:9px 0 0">Cada movimentação = uma linha. A ficha de estoque física continua obrigatória mesmo com o sistema — é ela que confere a prateleira quando falta energia ou rede.</p></div>';
 }
 function renderList(){
   var q=($("search").value||"").toLowerCase();
@@ -1068,7 +1068,7 @@ function isReceipt(){return MOVE_TYPES[moveType()].dir==="in"}
 function fillPlaces(){
   var t=MOVE_TYPES[moveType()];
   $("fPlace").innerHTML=t.places.map(function(p){return "<option>"+esc(p)+"</option>"}).join("");
-  $("fPlaceLabel").innerHTML=t.placeLabel+' <span class="pt">associação</span>';
+  $("fPlaceLabel").innerHTML=t.placeLabel+' <span class="pt">origem/destino</span>';
   $("fDoc").value=t.doc;
   $("wrapLotIn").hidden=!isReceipt();
   $("wrapExpiry").hidden=!isReceipt();
@@ -1102,17 +1102,17 @@ function preview(){
   var it=itemByCode($("fItem").value),qty=parseInt($("fQty").value,10),box=$("preview");
   if(!box)return;
   box.classList.remove("err");
-  if(!it||!qty||qty<=0){box.innerHTML="Informa uma quantidade em unidades, maior que zero, para ver a prévia do lançamento.";return}
+  if(!it||!qty||qty<=0){box.innerHTML="Informe uma quantidade em unidades, maior que zero, para ver a prévia do lançamento.";return}
   var t=MOVE_TYPES[moveType()];
   if(isReceipt()){
     var lot=($("fLot").value||"").trim(),exp=$("fExpiry").value;
-    if(!lot){box.innerHTML="Receipt needs <b>batch number</b> and <b>expiry date</b> — sem isso não há rastreabilidade. Confere também a packing list e o waybill antes de integrar ao estoque.";return}
-    if(!exp){box.innerHTML="Informa a validade do lote que está entrando.";return}
+    if(!lot){box.innerHTML="Receipt needs <b>batch number</b> and <b>expiry date</b> — sem isso não há rastreabilidade. Confira também o romaneio (packing list) e o conhecimento de transporte (waybill) antes de dar entrada no estoque.";return}
+    if(!exp){box.innerHTML="Informe a validade do lote que está entrando.";return}
     var short=monthsToExpiry({exp:exp})<6;
     box.innerHTML="<b>"+t.label+"</b>: "+fmt(qty)+" "+it.unit+" · batch <span class='mono'>"+esc(lot)+
       "</span> · exp. "+expLabel(exp)+" · from "+esc($("fPlace").value)+
       ". New usable stock: <b>"+fmt(usable(it)+qty)+" "+it.unit+"</b> ("+fmt1((usable(it)+qty)/it.fmc)+" months)."+
-      (short?' <b>Attention: short expiry (&lt; 6 months)</b> — confere se o consumo dá conta antes de aceitar, e avisa a coordenação.':"");
+      (short?' <b>Attention: short expiry (&lt; 6 months)</b> — verifique se o consumo é suficiente antes de aceitar e avise a coordenação.':"");
   }else if(moveType()==="loss"){
     var sel=$("fLotLoss").value;
     if(!sel){box.classList.add("err");box.innerHTML="Não há lote com saldo para registrar perda neste item.";return}
@@ -1126,23 +1126,23 @@ function preview(){
     var a=allocation(it,qty);
     if(a.missing>0){box.classList.add("err");
       box.innerHTML="<b>Insufficient usable stock:</b> "+fmt(usable(it))+" "+it.unit+" available, missing "+fmt(a.missing)+
-        ". Lotes vencidos em quarentena nunca saem para consumo. Reduz a quantidade, registra a entrada que chegou ou escala o risco de ruptura.";return}
+        ". Lotes vencidos em quarentena nunca saem para consumo. Reduza a quantidade, registre a entrada que chegou ou sinalize o risco de ruptura.";return}
     box.innerHTML="<b>"+t.label+"</b> — FEFO issue of "+fmt(qty)+" "+it.unit+" to "+esc($("fPlace").value)+":<ul>"+
       a.parts.map(function(p){return "<li>batch <span class='mono'>"+esc(p.lot)+"</span> (exp. "+expLabel(p.exp)+"): <b>"+fmt(p.qty)+"</b></li>"}).join("")+
       "</ul>Stock after issue: <b>"+fmt(usable(it)-qty)+" "+it.unit+"</b> ("+fmt1((usable(it)-qty)/it.fmc)+" months of stock).";
   }
 }
 function applyMove(){
-  if(role<1){toast("Read-only profile — troca o perfil para lançar movimentos.");return}
+  if(role<1){toast("Read-only profile — troque o perfil para registrar movimentações.");return}
   var it=itemByCode($("fItem").value),qty=parseInt($("fQty").value,10);
-  if(!it||!qty||qty<=0){toast("Informa uma quantidade válida em unidades.");return}
+  if(!it||!qty||qty<=0){toast("Informe uma quantidade válida em unidades.");return}
   var t=MOVE_TYPES[moveType()],place=$("fPlace").value,doc=($("fDoc").value||"—").trim()||"—";
   var note=($("fNote").value||"").trim();
   var dateVal=$("fDate").value;
   var dateLabel=dateVal?dateVal.split("-").reverse().join("/"):"15/"+pad(state.period.m)+"/"+state.period.y;
   if(isReceipt()){
     var lot=($("fLot").value||"").trim(),exp=$("fExpiry").value;
-    if(!lot||!exp){toast("Receipt precisa de lote e validade.");preview();return}
+    if(!lot||!exp){toast("A entrada precisa de lote e validade.");preview();return}
   }
   if(!isReceipt()&&moveType()!=="loss"&&allocation(it,qty).missing>0){
     toast("Saldo utilizável insuficiente para essa saída.");preview();return}
@@ -1197,14 +1197,14 @@ function renderClosing(){
   var devItems=state.items.filter(function(it){return deviation(it)!==0});
   var expiredLeft=state.items.filter(function(it){return expiredQty(it)>0});
   var steps=[
-    {done:state.log.length>0,text:"<b>Encode the period movements</b> — todos os movimentos lançados e conferidos contra os stock cards físicos ("+state.log.length+" nesta sessão)."},
+    {done:state.log.length>0,text:"<b>Encode the period movements</b> — todas as movimentações registradas e conferidas com as fichas de estoque físicas ("+state.log.length+" nesta sessão)."},
     {done:expiredLeft.length===0,text:"<b>Quarantine expired / damaged stock</b> — "+
-      (expiredLeft.length?expiredLeft.map(function(it){return it.code+" ("+fmt(expiredQty(it))+" "+it.unit+")"}).join(", ")+" ainda em quarentena: registra a perda antes de fechar."
+      (expiredLeft.length?expiredLeft.map(function(it){return it.code+" ("+fmt(expiredQty(it))+" "+it.unit+")"}).join(", ")+" ainda em quarentena: registre a perda antes de fechar."
         :"nenhum lote vencido pendente.")},
     {done:devItems.length===0,text:"<b>Physical inventory, no movements during the count</b> — "+
       (devItems.length?devItems.length+" item(ns) com desvio físico × teórico para esclarecer."
-        :"físico confere com o teórico em todos os itens.")},
-    {done:false,text:"<b>Close the month</b> — o consumo de "+periodLabelPt()+" entra no AMC, o relatório mensal fecha e "+MONTHS_PT[state.period.m%12]+" abre. Só o Pharmacy Supervisor fecha."}
+        :"a contagem física confere com o estoque teórico em todos os itens.")},
+    {done:false,text:"<b>Close the month</b> — o consumo de "+periodLabelPt()+" entra no AMC, o relatório mensal é fechado e "+MONTHS_PT[state.period.m%12]+" é aberto. Somente o Pharmacy Supervisor pode fechar o mês."}
   ];
   $("closingChecklist").innerHTML=steps.map(function(s){
     return '<li class="'+(s.done?"done":"")+'"><span class="box">'+(s.done?"✓":"")+"</span><span>"+s.text+"</span></li>";
@@ -1231,11 +1231,11 @@ function renderClosing(){
     });
   });
   $("closingSummary").textContent=devItems.length
-    ?devItems.length+" desvio(s) em aberto — investiga antes de fechar."
+    ?devItems.length+" desvio(s) em aberto — investigue antes de fechar."
     :"Sem desvios. Pronto para fechar "+periodLabel()+".";
 }
 function closeMonth(){
-  if(role<2){toast("Só o Pharmacy Supervisor fecha o mês.");return}
+  if(role<2){toast("Somente o Pharmacy Supervisor pode fechar o mês.");return}
   undoStack.push(JSON.stringify(state));
   var closedLabel=periodLabel(),closedPt=periodLabelPt();
   var devCount=0;
@@ -1413,7 +1413,7 @@ function renderReports(){
   }).join("");
   $("reportPreview").innerHTML='<div class="en-t">“'+esc(reportText("en").split("\n")[0])+"”</div>"+
     '<div class="pt-t" style="margin-top:6px">'+esc(reportText("pt").split("\n").slice(0,3).join(" "))+"</div>"+
-    '<div class="hint" style="margin-top:8px">Prévia — o botão copia o resumo completo para treinar na sessão de inglês.</div>';
+    '<div class="hint" style="margin-top:8px">Prévia — o botão copia o resumo completo para você usar no treinamento de inglês.</div>';
 }
 function reportText(lang){
   var crit=state.items.filter(function(it){return status(it).key==="critical"||status(it).key==="warning"});
@@ -1436,13 +1436,13 @@ function reportText(lang){
     lines.push(order.length?("The international order form has "+order.length+" lines, based on the FMC and a target coverage of "+targetMonths()+" months.")
       :"No order is needed in this cycle.");
   }else{
-    lines.push("Relatório mensal da farmácia — "+periodLabelPt()+" (cenário de treino, dados fictícios).");
-    lines.push("Movimentos registrados na farmácia central no período: "+state.log.length+".");
+    lines.push("Relatório mensal da farmácia — "+periodLabelPt()+" (cenário de treinamento, dados fictícios).");
+    lines.push("Movimentações registradas na farmácia central no período: "+state.log.length+".");
     lines.push(crit.length?("Itens em risco de ruptura ou abaixo do nível de alerta: "+
       crit.map(function(it){return it.name+" ("+fmt1(mos(it))+" meses de estoque, FMC "+fmt(it.fmc)+")"}).join("; ")+".")
       :"Nenhum item abaixo do nível de alerta.");
     lines.push(devs.length?("Inventário físico com desvio em "+devs.length+" item(ns), em investigação antes do fechamento.")
-      :"Inventário físico confere com o teórico em todos os itens.");
+      :"A contagem física confere com o estoque teórico em todos os itens.");
     state.items.forEach(function(it){var s=sess(it.code);
       lines.push(it.code+" "+it.name+": inicial "+fmt(opening(it))+", entradas "+fmt(receipts(s))+
         ", consumo "+fmt(s.cons)+", transferências "+fmt(s.trans)+", vencidos/danificados "+fmt(s.loss)+
@@ -1459,19 +1459,19 @@ var QUIZ=[
   why:"FEFO — <i>first expiry, first out</i>. Sai sempre o lote que vence antes, independente do tamanho. É isso que evita vencimento na prateleira."},
  {q:"2 · AMC × FMC",ctx:"O antimalárico consumiu 700 → 900 → 1.100 (AMC 900) e a estação chuvosa está começando. O FMC foi ajustado para 1.200. Qual número dimensiona o pedido?",
   opts:["O AMC de 900 — só o passado conta","O FMC de 1.200 — consumo previsto, já ajustado","A média dos dois, 1.050"],right:1,
-  why:"AMC é o passado (média dos meses fechados); <b>FMC</b> é a previsão — AMC corrigido por estação, surto esperado, novo protocolo ou mudança de atividade. O pedido nasce do FMC; o AMC é a base e o controle de sanidade."},
+  why:"O AMC é o passado (média dos meses fechados); <b>FMC</b> é a previsão — o AMC corrigido pela estação, por um surto esperado, por um novo protocolo ou por mudança de atividade. O pedido nasce do FMC; o AMC serve como base e como conferência."},
  {q:"3 · Quanto pedir?",ctx:"Paracetamol: FMC 4.000, saldo 16.000, já pedido 2.000. OF 3 + LT 2 + SS 1 = cobertura-alvo de 6 meses. Quanto entra no order form?",
   opts:["4.000 comprimidos","6.000 comprimidos","8.000 comprimidos"],right:1,
   why:"Meta = 4.000 × 6 = 24.000. Pedido = 24.000 − 16.000 (saldo) − 2.000 (on order) = <b>6.000</b>. É a fórmula do guia: (running stock + buffer + consumo no lead time) − (estoque + pedidos não entregues)."},
  {q:"4 · Fechamento com desvio",ctx:"No inventário de fechamento, a ceftriaxona teórica é 1.300 e a contagem física dá 1.260. Qual a sequência certa?",
   opts:["Ajustar o sistema para 1.260 e fechar","Investigar: lançamento faltando, saída não registrada, lote trocado — e só então registrar o desvio e fechar","Ignorar, 40 frascos é pouco"],right:1,
-  why:"Desvio (<i>deviation</i>) é sinal, não número para apagar. Primeiro se procura a causa; o que sobra depois da investigação vira linha de inventário no stock card. E durante a contagem, nenhum movimento entra ou sai."},
- {q:"5 · Lote vencido",ctx:"Na contagem, tu acha 40 frascos de ceftriaxona vencidos em dez/2026 misturados ao estoque. E agora?",
+  why:"Desvio (<i>deviation</i>) é um sinal, não um número para apagar. Primeiro procure a causa; o que sobrar depois da investigação vira uma linha de inventário na ficha de estoque. E, durante a contagem, nenhuma movimentação entra ou sai."},
+ {q:"5 · Lote vencido",ctx:"Na contagem, você encontra 40 frascos de ceftriaxona vencidos em dez/2026 misturados ao estoque. E agora?",
   opts:["Usar primeiro, antes que vença mais","Separar em quarentena, registrar como perda (coluna H) e tirar do saldo utilizável","Deixar no saldo e decidir no próximo fechamento"],right:1,
-  why:"Vencido sai do utilizável na hora: quarentena física, registro de perda e investigação de por que sobrou. Nunca sai para paciente, nunca infla o saldo — e perda não entra no consumo, senão o AMC e o pedido inflam junto."},
- {q:"6 · Stock card e associação",ctx:"Chegou um pedido internacional: 10 caixas de 1.000 comprimidos, waybill WB-2027-001. Como entra no stock card?",
+  why:"Medicamento vencido sai do saldo utilizável na hora: quarentena física, registro da perda e investigação do motivo da sobra. Nunca vai para o paciente e nunca infla o saldo — e a perda não entra no consumo, senão o AMC e o pedido inflam junto."},
+ {q:"6 · Ficha de estoque e documento vinculado",ctx:"Chegou um pedido internacional: 10 caixas de 1.000 comprimidos, waybill WB-2027-001. Como entra no stock card?",
   opts:["10 unidades, origem: fornecedor","10.000 comprimidos, com lote, validade, origem e documento associados","Só no sistema; stock card é opcional quando há computador"],right:1,
-  why:"Quantidade sempre em <b>unidades de distribuição</b> (comprimidos, frascos, ampolas), nunca em caixas — a embalagem muda, a unidade não. Todo movimento tem associação (origem/destino) e documento, e o stock card físico continua obrigatório mesmo com o Isystock."}
+  why:"Quantidade sempre em <b>unidades de distribuição</b> (comprimidos, frascos, ampolas), nunca em caixas — a embalagem muda, a unidade não. Toda movimentação tem origem/destino e documento vinculados, e a ficha de estoque física continua obrigatória mesmo com o Isystock."}
 ];
 var quizState=QUIZ.map(function(){return null});
 function renderQuiz(){
@@ -1495,14 +1495,14 @@ function renderQuiz(){
   $("scoreMsg").textContent=done===0?"Nenhuma resposta ainda."
     :done<QUIZ.length?done+" de "+QUIZ.length+" respondidas."
     :score===QUIZ.length?"Gabaritou — esse é o raciocínio que a entrevista quer ouvir."
-    :score>=4?"Bom nível. Relê as explicações das que escaparam e refaz."
-    :"Relê as explicações, mexe no simulador e refaz — é assim que fixa.";
+    :score>=4?"Bom nível. Releia as explicações das questões que você errou e tente de novo."
+    :"Releia as explicações, pratique no simulador e tente de novo — é assim que o conteúdo fixa.";
 }
 var GLOSSARY=[
  ["Standard list / MSL","Lista padrão de medicamentos e materiais do projeto (Medical Standard List). Só entra no estoque o que está nela."],
- ["Stock card","Ficha física de estoque, uma por item. Continua obrigatória mesmo com o sistema."],
- ["Movement association","A origem/destino e o documento ligados a cada movimento (waybill, order/delivery form)."],
- ["End-user unit","Unidade consumidora: maternidade, emergência, clínica móvel… quem recebe da farmácia central."],
+ ["Stock card","Ficha física de estoque (ficha de prateleira), uma para cada item. Continua obrigatória mesmo com o sistema."],
+ ["Movement association","A origem/destino e o documento vinculados a cada movimentação (waybill, order/delivery form)."],
+ ["End-user unit","Setor consumidor: maternidade, emergência, clínica móvel… quem recebe os itens da farmácia central."],
  ["AMC — average monthly consumption","Consumo médio mensal dos últimos meses fechados. Só consumo, sem perdas."],
  ["FMC — forecasted monthly consumption","Consumo mensal previsto: o AMC ajustado por estação, surto, protocolo e atividade. Dimensiona o pedido."],
  ["Months of stock","Meses de estoque: saldo utilizável ÷ FMC. O termômetro do risco de ruptura."],
@@ -1510,10 +1510,10 @@ var GLOSSARY=[
  ["Running stock / buffer stock","Running: consumo entre entregas. Buffer: colchão contra atraso, perda e aumento de consumo."],
  ["Lead time / order frequency","Lead time: pedido → entrega. Order frequency: de quanto em quanto tempo se pede."],
  ["Closing","Fechamento mensal: inventário, desvio esclarecido, AMC atualizado, período novo aberto."],
- ["Deviation","Diferença entre estoque físico e teórico no inventário. Investiga-se antes de registrar."],
+ ["Deviation","Diferença entre o estoque físico e o teórico no inventário. Deve ser investigada antes do registro."],
  ["Sleeping stock / overstock","Estoque parado ou em excesso: meses demais de cobertura — candidato a transferência, não a pedido."],
  ["Pre-expiry","Lote perto de vencer (vigilância de 6 meses). Priorizar uso ou transferir antes que vire perda."],
- ["On order","Quantidade já pedida e a caminho — desconta do próximo pedido."],
+ ["On order","Quantidade já pedida e a caminho — é descontada do próximo pedido."],
  ["Quarantine","Área separada para vencido, danificado ou suspeito, fora do saldo utilizável."]
 ];
 var PHRASES=[
@@ -1579,19 +1579,19 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-done]"),function(b
     renderManualProgress();
     if(manualDone[n])toast("Passo "+n+" feito. "+
       (Object.keys(manualDone).filter(function(k){return manualDone[k]}).length===7
-        ?"Rota completa — agora é repetir até virar reflexo."
-        :"Segue para o próximo no Manual."));
+        ?"Roteiro completo — agora repita até virar reflexo."
+        :"Siga para o próximo passo no Manual."));
   });
 });
 function presetMove(kind){
-  var ro=role<1?" Atenção: perfil somente leitura — troca User rights para Supervisor para gravar.":"";
+  var ro=role<1?" Atenção: perfil somente leitura — troque o perfil em User rights para Supervisor para conseguir salvar.":"";
   if(kind==="issue"){
     $("fType").value="cons";fillPlaces();
     $("fItem").value="AMOX500";$("fQty").value=500;
     $("fPlace").value="Hospital pharmacy (end-user)";
     $("fDoc").value="ODF-2027-014";$("fNote").value="weekly replenishment";
     fillLossLots();preview();goTab("movements");
-    toast("Formulário preenchido: saída de 500 amoxicilina. Lê a prévia azul e clica em Record movement."+ro);
+    toast("Formulário preenchido: saída de 500 amoxicilina. Leia a prévia azul e clique em Record movement."+ro);
   }else if(kind==="receipt"){
     $("fType").value="recIntl";fillPlaces();
     $("fItem").value="ARTS60";$("fQty").value=100;
@@ -1599,12 +1599,12 @@ function presetMove(kind){
     $("fPlace").selectedIndex=0;$("fDoc").value="WB-2027-001";
     $("fNote").value="international order received";
     fillLossLots();preview();goTab("movements");
-    toast("Formulário preenchido: entrada de 100 artesunato, lote AS27. Confere a prévia e grava."+ro);
+    toast("Formulário preenchido: entrada de 100 artesunato, lote AS27. Confira a prévia e salve."+ro);
   }else if(kind==="loss"){
     var it=itemByCode("CEFT1G");
     var batch=it?it.batches.filter(function(b){return b.lot==="C309"&&b.qty>0})[0]:null;
     if(!batch){
-      toast("O lote C309 já foi baixado neste cenário. Usa Reset scenario na aba Movements para treinar de novo.");
+      toast("O lote C309 já foi baixado neste cenário. Use Reset scenario na aba Movements para treinar novamente.");
       goTab("movements");return;
     }
     $("fType").value="loss";fillPlaces();
@@ -1614,7 +1614,7 @@ function presetMove(kind){
     $("fPlace").value="Expired";$("fDoc").value="EXP-2027-001";
     $("fNote").value="expired stock from quarantine";
     preview();goTab("movements");
-    toast("Formulário preenchido: baixa de "+batch.qty+" frascos vencidos (C309). Confere a prévia e grava."+ro);
+    toast("Formulário preenchido: baixa de "+batch.qty+" frascos vencidos (C309). Confira a prévia e salve."+ro);
   }
 }
 Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"),function(btn){
@@ -1632,7 +1632,7 @@ $("search").addEventListener("input",renderList);
 $("roleSelect").addEventListener("change",function(){
   role=+$("roleSelect").value;renderAll();
   toast(role===2?"Pharmacy Supervisor: acesso total, incluindo fechamento e pedido."
-    :role===1?"Pharmacy Storekeeper: movimentos e inventário; fechamento e pedido bloqueados."
+    :role===1?"Pharmacy Storekeeper: movimentações e inventário; fechamento e pedido bloqueados."
     :"Medical Coordinator: somente leitura — é assim que a coordenação acompanha sem alterar o estoque.");
 });
 $("fType").addEventListener("change",function(){fillPlaces();fillLossLots();preview()});
@@ -1653,7 +1653,7 @@ $("btnReset").addEventListener("click",function(){
 $("btnClose").addEventListener("click",closeMonth);
 $("btnCountOk").addEventListener("click",function(){
   state.physical={};renderClosing();renderReports();applyRole();
-  toast("Contagem igualada ao teórico em todos os itens.");
+  toast("Contagem igualada ao estoque teórico em todos os itens.");
 });
 [["pOF","of"],["pLT","lt"],["pSS","ss"]].forEach(function(pair){
   $(pair[0]).addEventListener("input",function(){
